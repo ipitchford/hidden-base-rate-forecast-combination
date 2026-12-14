@@ -1,0 +1,5 @@
+F worst regret (grid lower estimate) 0.0225425 at m=0.19098 ; K=0.0225425 ; |diff|<1e-9: True
+A identical-law search max 0.0225425 (K=0.0225425) ; exceeds K by more than 1e-9: False
+F heterogeneous search max 0.0225425 ; exceeds K by more than 1e-9: False
+A heterogeneous unrestricted search max 0.0259924 (Proposition 8: 0.0259924)
+A heterogeneous with b1b2>=0 search max 0.0225425 ; exceeds K by more than 1e-9: False

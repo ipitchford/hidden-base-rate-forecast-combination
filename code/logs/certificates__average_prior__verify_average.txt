@@ -1,0 +1,12 @@
+low-low degrees (8, 8, 5) leaves 11
+mixed A degrees (6, 8, 5) leaves 30
+mixed B degrees (6, 7, 5) leaves 9
+high 1 degrees (7, 7, 4) leaves 35
+high 2 degrees (7, 7, 4) leaves 17
+high 3 degrees (7, 7, 4) leaves 1
+high 4 degrees (7, 7, 4) leaves 1
+central prior degrees (8, 8, 7) leaves 75
+Total leaves 179
+Hessian 1127/50000 positive definite matrices 320
+Hessian 451/20000 positive definite matrices 320
+PASS

@@ -1,0 +1,1520 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\pdfmapfile{+qpl.map}\pdfmapfile{+qhv.map}\pdfmapfile{+qcr.map}
+\usepackage[T1]{fontenc}\usepackage{tgpagella}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,graphicx,fancyhdr,titlesec,enumitem,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[scale=.92]{tgheros}\usepackage{tgcursor}
+\definecolor{ink}{HTML}{183044}\definecolor{sea}{HTML}{1B5E7A}\definecolor{rust}{HTML}{8B3D35}
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,pdftitle={Combining forecasts when the base rate is hidden},pdfauthor={Anonymous}]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}Combining forecasts when the base rate is hidden}
+\fancyhead[R]{\sffamily\small\color{ink}Anonymous}
+\fancyfoot[R]{\sffamily\small\thepage}\fancyfoot[L]{\sffamily\small\color{ink}Research candidate, 14 December 2026}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{sea}}{\thesubsection}{.6em}{}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{ink}}{}{}{}[.]
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\odds}{odds}\DeclareMathOperator{\logit}{logit}
+\DeclareMathOperator{\sech}{sech}\DeclareMathOperator{\atanh}{atanh}
+\DeclareMathOperator{\Var}{Var}\DeclareMathOperator{\Cov}{Cov}\DeclareMathOperator{\clip}{clip}
+\newcommand{\ci}{\mathrm{ind}}\newcommand{\iid}{\mathrm{iid}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Bg}{\mathcal B}
+\newenvironment{goal}{\par\smallskip\noindent\begin{minipage}{\linewidth}\color{ink}\small\itshape}{\end{minipage}\par\smallskip}
+\setlength{\parindent}{1.1em}\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\labelitemi}{$\bullet$}
+\allowdisplaybreaks[1]\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{sea}DECISION THEORY \quad/\quad FORECAST AGGREGATION \hfill 14 DECEMBER 2026}\par
+\vspace{8pt}
+\noindent{\LARGE\bfseries\sffamily\color{ink}Combining forecasts when the base rate is hidden:\\[3pt]
+an exact rule for two experts, a proof of the\\[3pt] average-prior conjecture, and what large panels must keep\par}
+\vspace{8pt}
+\noindent{\large Anonymous}\par
+\noindent{\sffamily\small Version 0.1.0-candidate \quad\textbar\quad \url{https://doi.org/10.5281/zenodo.25212704}}\par
+\vspace{6pt}
+{\color{sea}\hrule height 1pt}
+\vspace{8pt}
+\noindent\textbf{Abstract.}
+Two forecasters each give a probability for the same yes/no event. They started from the same base rate (the prior), but the person combining their forecasts does not know it, and each forecaster saw private evidence that is independent of the other's once the outcome is fixed. Arieli, Babichenko and Smorodinsky (2018) asked how close any combination of the two numbers can be guaranteed to come, in expected squared error, to the forecast of someone who sees all the evidence. They proved that no rule can guarantee less than $K=(5\sqrt5-11)/8\approx0.02254$ and conjectured that, for identically informed forecasters, Bayes' rule with the base rate replaced by the average report attains $K$. We show that $K$ is the exact answer even when the forecasters are unequally informed: with $r$ the product of the two reported odds, the rule $F=r(r+3)/(r^2+6r+1)$ attains it, and no rule that is affine in the log-odds can. The proof of this two-expert theorem is by hand, with short exact algebra checked by computer. We also prove the conjecture: the average-prior rule attains $K$ whenever the two forecasters lean the same way on average in the rarer state, which includes identical forecasters. That proof is computer-assisted: it rests on an exact rational polynomial certificate, implemented twice, and a second, differently constructed certificate, also implemented twice. It has not been formally verified. We give the first-order cost of rounded reports and of weak dependence between the forecasters' evidence. For $n$ forecasters the minimax regret is $1/4-M_n/n+O(n^{-3/2}\log^5 n)$, where $M_n$ is an explicit one-dimensional Gaussian optimisation, $M_n=2\log n-\log\log n+2+\log(\pi/256)+o(1)$, for identical and for unequal forecasters alike. The improvement over always forecasting $50\%$ therefore vanishes like $(\log n)/n$. Keeping only the average report, or only the sum of log-odds, loses part of this improvement, by amounts we determine. Two averages, of the reports' deviations from $50\%$ and of their cubes, keep all of it. All results assume Bayesian, truthful reports and a common prior. They are worst-case guarantees, not predictions of typical accuracy.
+
+\medskip
+\noindent\textbf{Status.} AI-assisted research candidate. The proofs were checked internally, by exact computation and by independent internal review. They have not been peer reviewed, and no part is formalised in a proof assistant. Text CC0-1.0; code MIT.
+
+\section{The problem and what is new}\label{sec:intro}
+
+\begin{goal}This section explains who meets the problem, states the answers in words, lists what is new with pointers to the theorems, and says what is not claimed.\end{goal}
+
+\paragraph{Who meets this problem}
+A risk committee receives two analysts' probabilities that a borrower will default. An editor combines two pollsters' probabilities that a candidate wins. A clinician hears ``about 70\%'' from two colleagues who examined different test results. In each case the combiner sees only the numbers. What evidence lay behind them, and from what base rate each forecaster started, is not reported.
+
+The difficulty is easy to state. Suppose both forecasters say $70\%$. If the base rate was $30\%$, each has seen strong evidence for the event, and evidence from two independent sources should push the combined forecast well above $70\%$. If the base rate was $70\%$ and neither learned anything, the right answer is $70\%$. If the base rate was $90\%$, both have seen evidence against the event, and the combination should be below $70\%$. The same pair of numbers calls for different answers, and the combiner cannot tell which case it faces.
+
+\paragraph{How performance is measured}
+Arieli, Babichenko and Smorodinsky \cite{abs} (hereafter ABS) proposed a clean benchmark. Compare the combined forecast with the forecast of an \emph{oracle} who knows the base rate and the full evidence of both forecasters. The \emph{regret} of a combination rule is its expected squared error minus the oracle's expected squared error, both on the probability scale. Because the oracle's forecast is the conditional expectation of the outcome, the regret also equals the expected squared distance between the rule's forecast and the oracle's forecast. A rule is judged by its worst regret over all situations (base rates and kinds of evidence) consistent with the model. The best achievable worst regret is the \emph{minimax regret}.
+
+For scale: always forecasting $50\%$ has worst regret $1/4$, a root-mean-square distance of $50$ percentage points from the oracle. The plain average of two reports has worst regret $1/16$, or $25$ points. The value $K=(5\sqrt5-11)/8\approx0.0225$ in this paper corresponds to about $15$ points. On the $0$--$2$ Brier scale used by some forecasting platforms, which sums the squared errors over both outcomes, every regret doubles, so $K$ becomes about $0.045$. These are guarantees for the worst case. In typical cases the error of a good rule is much smaller, as Section~\ref{sec:empirical} illustrates.
+
+\paragraph{The model in one paragraph}
+The event $Y$ is binary. There is a prior probability $p$ of $Y=1$, common to the forecasters and unknown to the combiner. Forecaster $i$ sees private evidence $S_i$ and reports the Bayesian posterior $X_i=\PP(Y=1\mid S_i)$. The pieces of evidence are independent \emph{given the outcome}. This does not make the reports independent: both tend to be high when the event occurs. ABS call such forecasters conditionally independent. When the two pieces of evidence also have the same distribution given the outcome, the forecasters are \emph{identical}. A combination rule is any function of the reports alone. It may not depend on the prior or on the type of evidence.
+
+\paragraph{What was known}
+ABS proved that no rule has worst regret below $K$. They suggested the \emph{average-prior rule}: apply Bayes' rule as if the prior were the average of the two reports. Their Conjecture~3 states that, for identical forecasters, this rule attains $K$. For conditionally independent but possibly unequal forecasters they reported worst regret $0.0260$ for the average-prior rule (their Theorem~2) and $0.0250$ for a modified rule that shrinks the guessed prior slightly (their Proposition~2), both from numerical maximisation. Later computational work found rules within about $0.0001$ of $K$: Guo et al.\ \cite{guo} report $0.0226$, and Chen, Peng and Tang \cite{chen} report $0.022599$ for a rule that is linear in log-odds. Whether $K$ itself can be attained, and by which rule, remained open. For $n$ forecasters ABS showed that the minimax regret tends to $1/4$, with a lower bound $1/4-3\sqrt{\log n/n}$.
+
+\paragraph{The answers in words}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Two forecasters, any evidence.} The guarantee $K$ can be attained even if one forecaster knows far more than the other (Theorem~\ref{thm:two}). One optimal rule multiplies the two reported odds and then shrinks the result: if $r$ is the product of odds, the combined forecast is $F=r(r+3)/(r^2+6r+1)$. Equivalently, $F$ averages two Bayesian updates, one assuming the base rate is about $14.6\%$ and one assuming about $85.4\%$. Reports of $60\%$ and $80\%$ give $54/73\approx74.0\%$; two reports of $70\%$ give $72.6\%$.
+\item \emph{The conjecture.} The average-prior rule also attains $K$ for identical forecasters, and more generally whenever both forecasters lean the same way on average when the rarer outcome occurs (Theorem~\ref{thm:avg}). For unequal forecasters its worst regret is about $0.02599$ (Proposition~\ref{prop:avghet}).
+\item \emph{Many forecasters.} With $n$ conditionally independent forecasters, the best guarantee is worse, not better, than with two. It approaches the trivial value $1/4$, and the gap closes like $(2\log n)/n$ (Theorem~\ref{thm:many}). Any guarantee for large panels must protect against a few forecasters holding nearly decisive evidence that the average hides.
+\item \emph{What to keep.} A platform that stores only the average report, or only the sum of log-odds, gives up part of the attainable improvement. Two averages, of $z_i=2X_i-1$ and of $z_i^3$, keep all of it to leading order (Section~\ref{sec:keep}).
+\end{enumerate}
+
+\paragraph{Contributions}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+\item Exact minimax regret $K$ for two conditionally independent forecasters, with or without identical evidence, attained by $F$. All worst cases are characterised, and every minimax rule for unequal forecasters must forecast $1/2$ on an explicit set of report pairs (Theorem~\ref{thm:two}, Proposition~\ref{prop:forced}).
+\item No rule of the form $\sigma(\gamma_0+\gamma_1\logit x+\gamma_2\logit y)$, even with random coefficients, has worst regret below $0.0225984>K$ (Proposition~\ref{prop:affine}).
+\item A proof of ABS Conjecture~3, with a quantitative stability bound (Theorem~\ref{thm:avg}), and the exact worst regret of the average-prior rule for unequal forecasters (Proposition~\ref{prop:avghet}). These two results are computer-assisted.
+\item The first-order cost of reports rounded to a grid (Theorem~\ref{thm:round}) and of weak conditional dependence between the forecasters' evidence (Theorem~\ref{thm:dep}).
+\item The minimax regret for $n$ forecasters up to $O(n^{-3/2}\log^5 n)$, a finite lower bound valid for every $n$, certified finite-$n$ brackets, and the strict inequality $R_n>K$ for all $n\ge3$ (Theorem~\ref{thm:many}, Table~\ref{tab:finite}).
+\item Exact leading costs of compression: keeping only the sum of log-odds (Theorems~\ref{thm:logodds} and \ref{thm:repeat}), or only the mean (Theorem~\ref{thm:mean}, Proposition~\ref{prop:flag}). Along the way we prove a sharp upper bound on Chernoff information at fixed Jeffreys divergence (Lemma~\ref{lem:jeffreys}).
+\item A numerical estimate for three forecasters: a simple rule of the product of odds has worst regret about $0.0451$, against the certified lower bound $0.0231$ (Section~\ref{sec:three}; not a proof).
+\item A design-based check and a reanalysis of published human forecasts (Section~\ref{sec:empirical}), and short, tested code for the rules.
+\end{enumerate}
+
+\paragraph{What is not claimed}
+The guarantees assume Bayesian forecasters, a common prior and, except in Theorem~\ref{thm:dep}, evidence that is independent given the outcome. They say nothing about forecasters who are miscalibrated, strategic or copying each other, and nothing about learning a rule from past outcomes (a different problem, studied for example in \cite{linchen,epsample}). The exact minimax value for any fixed $n\ge3$ remains open. On published human forecasts the plain average had slightly lower mean error than $F$ (Section~\ref{sec:empirical}). The two-expert value is exact, but the improvement over the best previous numerical rules is small ($0.022599-K\approx0.00006$). The interest of the two-expert result is that it settles which rules are optimal and why, not that it changes forecasts much.
+
+\paragraph{Roadmap}
+Section~\ref{sec:model} fixes notation and gives two basic facts. Sections~\ref{sec:two} and \ref{sec:avgsec} treat two forecasters. Section~\ref{sec:robust} asks how stable the two-expert answer is. Sections~\ref{sec:many} and \ref{sec:keep} treat large panels and compression. Section~\ref{sec:empirical} looks at data. Section~\ref{sec:practice} gives guidance for practitioners, a plain-English summary and the limitations. Long proofs are in the appendices, which begin with a reading guide.
+
+\begin{table}[t]\centering\small
+\caption{Claims and their status. ``By hand'' means a complete written proof, with finite algebra replayed by the shipped scripts; ``computer-assisted'' means the proof depends on an exact finite computation too large to check by hand. No result is formalised in a proof assistant.}\label{tab:status}
+\begin{tabular}{@{}p{0.43\linewidth}p{0.14\linewidth}p{0.36\linewidth}@{}}\toprule
+Claim & Where & Status\\\midrule
+Two experts: $R_2=K$, rule $F$, equality cases & Thm~\ref{thm:two} & By hand; two separate exact certificates\\
+Forced value $1/2$; fixed log-odds exponent fails & Prop.~\ref{prop:forced} & By hand\\
+Affine log-odds rules exceed $0.0225984$ & Prop.~\ref{prop:affine} & By hand with exact polynomial check\\
+ABS Conjecture 3 (average-prior rule) & Thm~\ref{thm:avg} & Computer-assisted; two certificates\\
+Average-prior rule, unequal experts & Prop.~\ref{prop:avghet} & Computer-assisted\\
+Rounded reports; weak dependence & Thms~\ref{thm:round}, \ref{thm:dep} & By hand (asymptotic in $h$, $\delta$)\\
+$n$ forecasters, value and rule & Thm~\ref{thm:many} & By hand (asymptotic); finite table certified by interval arithmetic\\
+Compression: log-odds sum, repetitions, mean & Thms~\ref{thm:logodds}--\ref{thm:mean} & By hand (asymptotic); Thm~\ref{thm:repeat} has the most compressed proof\\
+Flag rule at $n=100$ & Prop.~\ref{prop:flag} & By hand with exact arithmetic\\
+Three forecasters & Sec.~\ref{sec:three} & Numerical, not a proof\\
+Design check; human data & Sec.~\ref{sec:empirical} & Exact enumeration; human data reanalysed from a public file\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Prior work}
+The benchmark, the lower bound $K$, the worst-case experiment, the average-prior rule, Conjecture~3 and the limit $1/4$ for large panels are due to ABS \cite{abs,absarxiv}. ABS Appendix~B explains why identical forecasters are harder: the same unknown distribution enters a quadratic objective twice, so the reduction to two-point distributions used for unequal forecasters does not apply. Guo et al.\ \cite{guo} give a general algorithmic approach to robust aggregation and report the numerical value $0.0226$. Chen, Peng and Tang \cite{chen} study prior-agnostic aggregation, including unknown state values, and report $0.022599$ for a log-odds rule when the states are $0$ and $1$. Kong, Wang and Wang \cite{kong} analyse base-rate neglect in robust aggregation and run the human experiment reanalysed in Section~\ref{sec:empirical}. Arieli et al.\ \cite{absz} study robust aggregation with other information structures.
+
+Neighbouring benchmarks differ in important ways. Neyman and Roughgarden \cite{nr22,nr23} study aggregation under a projective-substitutes condition, with guarantees relative to the same full-information benchmark but under a different restriction on information structures. Levy and Razin \cite{levyrazin} and De Oliveira, Ishii and Lin \cite{doil} consider aggregation when the correlation between information sources is unknown, which is the opposite extreme to conditional independence. Babichenko and Garber \cite{bg} learn the optimal aggregator from repeated observations. Lin and Chen \cite{linchen} and an earlier Evidence Press release \cite{epsample} study how many past outcomes are needed to learn an aggregator; here there are none. Another Evidence Press release \cite{eppool} asks when fixed-weight pooling of calibrated forecasts can be the exact posterior; that question concerns exact Bayesian coherence, not worst-case regret.
+
+When the prior is known, the posterior odds equal the product of the reported odds divided by the prior odds raised to the power $n-1$. This formula goes back at least to Bordley \cite{bordley} and is discussed by Genest and Zidek \cite{genestzidek} and Dietrich \cite{dietrich}. The practical literature on combining human forecasts has found that averaging and then pushing the result away from $50\%$ (``extremising'') often improves accuracy \cite{baron,satopaa,ranjan}. Palley and Soll \cite{palleysoll} and Peker and Wilkening \cite{peker} elicit extra information, such as forecasts of other forecasters, to correct for shared evidence. Our results show what can be guaranteed without such extra information.
+
+\section{Model, notation and two basic facts}\label{sec:model}
+
+\begin{goal}This section fixes the model and the notation used throughout, then proves two facts: Bayes' rule in odds form, and the reduction that makes rules based on the product of odds easy to analyse.\end{goal}
+
+The outcome is $Y\in\{0,1\}$ with prior $p=\PP(Y=1)$. Forecaster $i\in\{1,\ldots,n\}$ observes a signal $S_i$ in a standard Borel space and reports $X_i=\PP(Y=1\mid S_i)$. An \emph{experiment} $P$ is the joint law of $(Y,S_1,\ldots,S_n)$; it includes the prior. The oracle forecast is $Q=\PP_P(Y=1\mid S_1,\ldots,S_n)$. A \emph{rule} $f$ is a Borel function from $[0,1]^n$ to $[0,1]$, the same for every experiment. Its regret in experiment $P$ is
+\begin{equation}\label{eq:regret}
+ R_P(f)=\E_P\big[(f(X)-Y)^2\big]-\E_P\big[(Q-Y)^2\big]=\E_P\big[(f(X)-Q)^2\big],
+\end{equation}
+the identity following by conditioning on all signals. In the class $\ci$ the signals are independent given $Y$. In the subclass $\iid$ they also have a common conditional law. The minimax regrets are
+\[
+ R_n^{\ci}=\inf_f\sup_{P\in\ci}R_P(f),\qquad R_n^{\iid}=\inf_f\sup_{P\in\iid}R_P(f),\qquad R_n^{\iid}\le R_n^{\ci}.
+\]
+Randomising the rule cannot help, since squared loss is convex. We use one squared error for the event, not the sum over both outcomes, and natural logarithms.
+
+\begin{table}[t]\centering\small
+\caption{Notation used throughout. Symbols introduced inside a single proof in the appendices are local to that proof and are declared there.}\label{tab:notation}
+\begin{tabular}{@{}ll@{\quad}ll@{}}\toprule
+$Y$ & outcome, $0$ or $1$ & $X_i$, $x,y$ & reports (posteriors) \\
+$p$, $t=\odds(p)$ & prior and prior odds & $Q$ & oracle forecast \\
+$\odds(x)$ & $x/(1-x)$ & $\logit(x)$ & $\log\odds(x)$ \\
+$r$ & product of the reported odds & $\sigma(s)$ & $1/(1+e^{-s})$ \\
+$K$ & $(5\sqrt5-11)/8\approx0.0225425$ & $p_*$, $t_*$ & $(3-\sqrt5)/4\approx0.19098$, $\sqrt5-2$ \\
+$F$ & two-expert rule $r(r+3)/(r^2+6r+1)$ & $A$ & average-prior rule \\
+$R_P(f)$ & regret of rule $f$ in experiment $P$ & $R_n^{\ci}$, $R_n^{\iid}$ & minimax regrets \\
+$\Delta_n$ & $1/4-R_n$, gain over forecasting $1/2$ & $\Bg(u)$, $M_n$ & Gaussian Bayes risk, (\ref{eq:Bg})\\
+$z_i$ & $2X_i-1$, signed report & $W$ & $2Y-1$, signed outcome \\
+$\delta_x$ & point mass at $x$ & $h$ & rounding mesh \\
+$b_i$, $c_i$ & conditional moments, \eqref{eq:moments} & $\iota$, $\kappa$ & dependence budget, its coefficient \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bayes' rule in odds form}
+If $0<p<1$ and $\mu_i$ is the marginal law of $X_i$, then the laws of $X_i$ given $Y=1$ and $Y=0$ are $x\,\mu_i(\dd x)/p$ and $(1-x)\,\mu_i(\dd x)/(1-p)$. Conversely, any law $\mu$ on $[0,1]$ with mean $p$ arises in this way, by letting the report itself be the signal. The same density formulas hold on the signal spaces with $x=X_i(s_i)$. Multiplying them under conditional independence gives
+\begin{equation}\label{eq:odds}
+ \odds(Q)=\frac{\prod_{i=1}^n\odds(X_i)}{t^{\,n-1}},\qquad t=\odds(p).
+\end{equation}
+So under conditional independence the oracle needs only the reports and the prior. A report of $0$ or $1$ reveals the outcome. Contradictory certainties ($0$ and $1$ together) have probability zero; rules may assign them anything, and we use $1/2$. Degenerate priors give zero regret for all rules considered here.
+
+\begin{lemma}[Rules that use only the product of odds]\label{lem:reduce}
+Let $f$ depend on the reports only through $r=\prod_i\odds(X_i)$, say $f=G(r)$. For fixed interior prior $p$, the worst regret of $f$ over the class $\ci$ is
+\[
+ \sup_{\nu}\int_{[0,1]}\big[G(t^{\,n-1}\odds(q))-q\big]^2\nu(\dd q),
+\]
+the supremum running over probability laws $\nu$ on $[0,1]$ with mean $p$. Each such $\nu$ is attained by an experiment in which one forecaster has posterior law $\nu$ and the others learn nothing. Equivalently, the worst regret at prior $p$ is the concave envelope, evaluated at $p$, of $q\mapsto [G(t^{n-1}\odds(q))-q]^2$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:odds}, $r=t^{n-1}\odds(Q)$, so the regret is $\E[(G(t^{n-1}\odds(Q))-Q)^2]$, and $Q$ has mean $p$. Conversely, if one forecaster's report has law $\nu$ and the others always report $p$, the oracle forecast is that forecaster's report. The last sentence is the standard description of the supremum of a linear functional over laws with a fixed mean.
+\end{proof}
+
+The lemma reduces the analysis of any product-of-odds rule to a one-dimensional problem for each prior. It does not say that restricting to such rules is harmless; for two forecasters Theorem~\ref{thm:two} shows that it is, and for large panels Section~\ref{sec:keep} shows that it is not.
+
+\section{Two forecasters: an exact minimax rule}\label{sec:two}
+
+\begin{goal}This section proves that the ABS lower bound $K$ is the exact minimax regret for two forecasters, even when they are unequally informed, and identifies the optimal rule $F$. The proof is short and by hand; its finite algebra is replayed exactly by computer.\end{goal}
+
+For two forecasters write $r=\odds(x)\odds(y)$ and $q_t(r)=r/(r+t)$, the oracle forecast at prior odds $t$ when the product of odds is $r$.
+
+\begin{theorem}[Two forecasters]\label{thm:two}
+The two minimax regrets coincide:
+\[
+ R_2^{\ci}=R_2^{\iid}=K=\frac{5\sqrt5-11}{8}=0.0225424859\ldots .
+\]
+For both classes the rule
+\begin{equation}\label{eq:F}
+ F(r)=\frac{r(r+3)}{r^2+6r+1}=\tfrac12\big[q_{3-2\sqrt2}(r)+q_{3+2\sqrt2}(r)\big]
+\end{equation}
+is minimax. Its worst case occurs only at the priors $p_*=(3-\sqrt5)/4$ and $1-p_*$. At $p_*$, an experiment attains $K$ exactly when the oracle forecast lies in $\{0,1-p_*\}$ almost surely; at $1-p_*$ the condition is reflected.
+\end{theorem}
+
+In words: compute the product $r$ of the two reported odds. A combiner who knew the prior odds $t$ would report $r/(r+t)$. The rule $F$ averages this calculation over two hypothetical priors, with odds $3\mp2\sqrt2$, that is priors $1/2\mp1/\sqrt8$, or about $14.6\%$ and $85.4\%$. In odds, $F$ equals $r(r+3)/(3r+1)$. This is also one step of Halley's iteration for $\sqrt r$ started at $r$; we claim no novelty for the formula itself, only for its optimality. Figure~\ref{fig:two}(a) compares $F$ with other rules when the two reports agree.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig1_two_experts.pdf}
+\caption{(a) Combined forecast when both forecasters report the same $x$. The rule $F$ extremises mildly; the average-prior rule and the plain mean return $x$; Bayes' rule with prior $1/2$ extremises strongly. (b) Worst regret at a fixed hidden prior, over all conditionally independent experiments, for three rules of the product of odds, computed with the exact reduction of Lemma~\ref{lem:reduce} on a grid. $F$ touches $K$ only at $p_*\approx0.19$ and $1-p_*$. The geometric mean of odds peaks at about $0.02290$ and the log-odds rule with weight $0.5168$ of \cite{chen} at about $0.022598$. Values: \texttt{code/numerics/figures.py}.}\label{fig:two}
+\end{figure}
+
+\paragraph{Why this rule (heuristic)}
+The lower bound comes from one ambiguous pair of reports. At prior $p_*$, both forecasters report $1/2$ with some probability; at prior $1-p_*$ the mirror-image experiment produces the same pair. In one experiment the oracle says $1-p_*$, in the other $p_*$. Any rule must answer something in between, and the best answer, $1/2$, leaves regret $K$ in each. So an optimal rule must satisfy $F(1)=1/2$. Next, nearby experiments move one of the two reports slightly. For the rule not to do worse on them, the regret at the worst case must be stationary under such moves. This forces the slope $F'(1)=1/8$. Among averages of two plug-in Bayes rules with reciprocal prior odds $u$ and $1/u$, the slope at $r=1$ is $u/(1+u)^2$, and $u/(1+u)^2=1/8$ gives $u=3\pm2\sqrt2$. The proof below shows that this choice is not merely locally right but globally optimal: its regret is bounded by a function whose expectation is exactly $K$ in every experiment.
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+\emph{Lower bound} (ABS, Theorem~2). At prior $p_*$ let each of two conditionally independent forecasters report $1/2$ with certainty when $Y=1$, and with probability $t_*=\sqrt5-2$ when $Y=0$, otherwise reporting $0$. These reports are calibrated. The pair $(1/2,1/2)$ has probability $t_*$ and oracle forecast $1-p_*$. In the reflected experiment (swap the outcome labels and replace each report $x$ by $1-x$) the same pair has the same probability and oracle forecast $p_*$. Averaging the two regrets, every rule pays at least $t_*(1/2-p_*)^2=K$ in one of them. The forecasters are identical, so the bound holds for both classes.
+
+\emph{Upper bound.} By reflection assume $0<t\le1$. By Lemma~\ref{lem:reduce} the oracle forecast $Q=q_t(r)$ is a random variable with mean $p$, and $F(r)$ is a function of it. Write $q=q_t(r)$ and set
+\[
+ \omega=0\quad(t\le2/3),\qquad \omega=\frac{3t-2}{1+t}\quad(2/3\le t\le1).
+\]
+It suffices to prove the pointwise \emph{affine majorisation}
+\begin{equation}\label{eq:major}
+ (F(r)-q)^2\ \le\ K\Big\{\omega\,\frac{1-q}{1-p}+(1-\omega)\,\frac{q}{p}\Big\},
+\end{equation}
+because the right side has expectation exactly $K$ under every law of $Q$ with mean $p$. At revealing reports ($q\in\{0,1\}$) both sides are easily compared. For $0<r<\infty$ put $D=r^2+6r+1$ and $\Lambda=3r+1-t(r+3)$; then $q-F=r\Lambda/[(r+t)D]$.
+
+\emph{Central priors, $2/3\le t\le1$.} Here the smaller constant $1/45<K$ already works. Clearing the positive denominator $45t(r+t)^2D^2$, the claim becomes
+\[
+ \mathcal P(r,t)=\{(3t-2)t^2+(3-2t)r\}(r+t)D^2-45\,t\,r^2\Lambda^2\ \ge0 .
+\]
+Substitute $t=(2/3+y)/(1+y)$ with $y\ge0$ and set $\tilde{\mathcal P}=81(1+y)^4\mathcal P$. For $r$ in $[u,v]$ expand $(1+x)^6\tilde{\mathcal P}((u+vx)/(1+x),y)$, and for $r\ge4$ expand $\tilde{\mathcal P}(4+x,y)$, as polynomials in $x,y\ge0$. Table~\ref{tab:central} lists, for each power of $y$, the least coefficient over the powers $x^0,\ldots,x^6$. All are nonnegative, so $\mathcal P\ge0$ on the whole range, endpoints included by continuity.
+
+\begin{table}[ht]\centering\small
+\caption{Coefficient certificate for central priors in the proof of Theorem~\ref{thm:two}: minimum coefficient at each power of $y$, after multiplying the row by the stated factor. Replayed by \texttt{verify\_two.py}.}\label{tab:central}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Range of $r$ & Factor & $y^0$ & $y^1$ & $y^2$ & $y^3$ & $y^4$\\\midrule
+$[0,1/4]$ & 1 & 0&24&108&162&81\\
+$[1/4,1]$ & 4096 &724095&3138090&5148108&3957930&1304505\\
+$[1,4]$ &1&10080&47760&86256&69120&20736\\
+$[4,\infty)$ &1&135&486&648&378&81\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Small priors, $0<t\le2/3$.} Here $\omega=0$, and \eqref{eq:major} says
+\[
+ H(r,t)=\frac{p}{q}(F-q)^2=\frac{t\,r\,\Lambda^2}{(1+t)(r+t)D^2}\le K .
+\]
+$H$ extends continuously by zero to $t=0$ and to $r=0$, since $tr/(r+t)\le\min(t,r)$ and $\Lambda/D$ is bounded; it tends to zero uniformly as $r\to\infty$; the edge $t=2/3$ was covered above. So any value above $K$ would occur at an interior critical point with $\Lambda\ne0$. The two partial derivatives vanish there, which gives
+\begin{align*}
+ U&=\big[(1+t)(r+t)-t(r+t)-t(1+t)\big]\Lambda-2t(1+t)(r+t)(r+3)=0,\\
+ V&=t\Lambda D+2r(r+t)\big[(3-t)D-(2r+6)\Lambda\big]=0 .
+\end{align*}
+Eliminating $r$ with the Sylvester resultant gives
+\begin{align*}
+ \operatorname{Res}_r(U,V)&=16\,t\,(t^2-6t+1)^2(t^2+4t-1)\,J(t),\\
+ J(t)&=15t^7+61t^6-5t^5-223t^4-123t^3+255t^2-47t+3 .
+\end{align*}
+On $[0,1/6]$ and $[1/6,2/3]$ all eight coefficients of $(1+x)^7J((u+vx)/(1+x))$ are positive, so $J>0$. The remaining factors vanish in $(0,2/3]$ only at $t=3-2\sqrt2$ and $t=t_*$. At $t=3-2\sqrt2$ the positive root of $U$ is not a root of $V$. At $t=t_*$, $U$ is proportional to $(r-1)(r+(29-12\sqrt5)/11)$, leaving only $r=1$, where $H(1,t_*)=K$. This proves \eqref{eq:major}.
+
+\emph{Equality.} For $0<p\le1/2$ the oracle forecast has positive mean. Equality in expectation therefore needs $t=t_*$ and $r=1$ wherever $Q>0$, that is $Q\in\{0,1-p_*\}$. At $r=0$ both sides of \eqref{eq:major} vanish. Conversely every such experiment attains $K$.
+\end{proof}
+
+\begin{remark}[A second, independent certificate]
+A different affine majorant also proves \eqref{eq:major}: replace $\omega$ by $\max(0,t-1/2)$ on $t\le1$. Then for $1/2\le t\le1$ the constant $1/48$ suffices, with a three-chart coefficient certificate, and for $t<1/2$ the cleared inequality is a cubic in $t$ whose discriminant, together with Descartes' rule of signs, leaves only $r=1$. This argument was found independently of the one above; it is given in Appendix~\ref{app:secondtwo} and replayed by \texttt{product.py}. Two different majorants proving the same sharp inequality is a useful cross-check.
+\end{remark}
+
+\subsection{What every optimal rule must do}
+
+The equality analysis has a consequence for \emph{all} optimal rules, not just $F$.
+
+\begin{proposition}[Forced values]\label{prop:forced}
+(a) For two unequally informed forecasters, the experiments that attain $K$ for $F$ are, up to state reflection and exchange of forecasters, exactly: prior $p_*$, and marginal report laws
+\[
+ (1-p_*/x)\delta_0+(p_*/x)\delta_x,\qquad (1-p_*/y)\delta_0+(p_*/y)\delta_y,\qquad y=1-x,\ p_*\le x\le1-p_*.
+\]
+Every minimax rule for the class $\ci$ returns $1/2$ at every pair $(x,1-x)$ with $p_*\le x\le 1-p_*$.
+
+(b) If a minimax rule for the class $\ci$ is differentiable at an interior point of this segment, the derivative of its output probability in either logit coordinate equals $1/8$ there. Consequently no rule with output odds $r^{\alpha}$ (a fixed log-odds weight) is minimax for unequal forecasters. For example, with prior $2/5$, one uninformative forecaster and the other reporting $6/7$ or $2/29$ with probabilities $21/50$ and $29/50$, the geometric-odds rule ($\alpha=1/2$) has regret $8336/368445>K$.
+\end{proposition}
+\begin{proof}
+(a) By Theorem~\ref{thm:two}, under $Y=1$ we need $r=1$ almost surely. The two log-odds are independent given $Y$ and sum to zero, so both are constant. Calibration then forces the displayed laws. The positive pair has probability $p_*/(1-p_*)$ and all other pairs have $Q=F=0$. Reflecting the outcome and exchanging the two forecasters gives an experiment with the same positive pair, the same probability and oracle forecast $p_*$ instead of $1-p_*$. A rule with worst regret $K$ must do at least as well as $F$ on both, which forces the value $1/2$.
+
+(b) Moving the two positive reports independently, with masses adjusted to keep the mean $p_*$, the contribution at $(x,y)$ is $p_*[1+t_*/r][r/(r+t_*)-f(x,y)]^2$. It equals $K$ on the segment and may not exceed $K$ nearby. Stationarity at interior points in either logit coordinate gives the derivative $p_*(1-p_*)-p_*(1/2-p_*)/2=1/8$. A rule with output odds $r^\alpha$ has derivative $\alpha/4$ there, forcing $\alpha=1/2$. The displayed experiment then gives the geometric-odds forecasts $2/3$ and $2/11$; direct calculation gives regret $8336/368445\approx0.022625>K$.
+\end{proof}
+
+The derivative also explains the constant $3$ in \eqref{eq:F}: output odds $r(r+c)/(cr+1)$ have derivative $4/(1+c)$ along the diagonal at $(1/2,1/2)$, and the segment condition requires this to be $1$.
+
+\subsection{Rules linear in log-odds cannot be optimal}
+
+Chen, Peng and Tang \cite{chen} found that the rule $\sigma(0.5168(\logit x+\logit y))$ has worst regret about $0.022599$. Unequal weights or an intercept do not close the gap to $K$.
+
+\begin{proposition}[Affine log-odds rules]\label{prop:affine}
+Every rule $f(x,y)=\sigma\big(\gamma_0+\gamma_1\logit x+\gamma_2\logit y\big)$ with $\gamma_0,\gamma_1,\gamma_2\in\R$ has worst regret over conditionally independent experiments strictly greater than $W=0.0225984>K$. The same holds if the coefficients are drawn at random, independently of the outcome and reports, and the sampled rule's forecast is issued.
+\end{proposition}
+
+The proof (Appendix~\ref{app:affine}) uses four experiments: one forecaster always reports the prior $35/43$ and the other reports one of two values whose odds products are $1.1$ and $1.1^{81}$, together with its exchange and its reflections. Any intercept or asymmetry in the weights hurts on average over the four, so the problem reduces to one variable, which an exact polynomial certificate settles. The value $W$ is within $1.3\times10^{-8}$ of the best possible performance of affine rules against these four experiments, so $0.0225984$ is close to the best lower bound this method can give. Figure~\ref{fig:two}(b) shows the numerical worst case of the weight $0.5168$ as a function of the prior.
+
+\section{The average-prior rule: ABS Conjecture 3}\label{sec:avgsec}
+
+\begin{goal}This section proves the conjecture of ABS that the average-prior rule attains $K$ for identically informed forecasters. The main idea is a pointwise bound whose integral contains the product of two moments; for identical forecasters that product is a square and has a favourable sign. The bound itself is verified by an exact computer certificate.\end{goal}
+
+The average-prior rule replaces the unknown prior in Bayes' rule \eqref{eq:odds} by the average report $(x+y)/2$:
+\[
+ A(x,y)=\frac{xy\,(2-x-y)}{x(1-x)+y(1-y)}
+ =\frac{x(1-x)}{x(1-x)+y(1-y)}\,y+\frac{y(1-y)}{x(1-x)+y(1-y)}\,x .
+\]
+The second form shows that $A$ weights each report by the other's Bernoulli variance. Unlike $F$, it returns $x$ when both forecasters report $x$: it never extremises a unanimous pair.
+
+Why is the identical case hard? For unequal forecasters one may optimise separately over two marginal laws, and each optimisation over laws with a fixed mean is solved by two-point laws. If both forecasters must use the same law, that law enters the regret twice, the objective becomes quadratic in it, and replacing it by two-point laws can increase the regret (ABS, Appendix~B). Indeed, for unequal forecasters $A$ does worse than $K$ (Proposition~\ref{prop:avghet}). A proof must therefore use the restriction to identical laws.
+
+Relabel the outcomes if necessary so that $0<p\le1/2$; then $Y=1$ is the rarer outcome. For each forecaster define
+\begin{equation}\label{eq:moments}
+ b_i=\E[X_i-\tfrac12\mid Y=1],\qquad c_i=\E[(X_i-\tfrac12)^2\mid Y=1].
+\end{equation}
+Thus $b_i>0$ means that forecaster $i$ leans towards the rarer outcome, on average, when it occurs.
+
+\begin{theorem}[ABS Conjecture 3, with a quantitative form]\label{thm:avg}
+For two conditionally independent forecasters, after relabelling so that $p\le1/2$,
+\begin{equation}\label{eq:stability}
+ R_P(A)\le\begin{cases}
+ K-\dfrac{2}{25}\,b_1b_2-\dfrac{c_1+c_2+(p-p_*)^2}{1000}, & 0<p\le 6/25,\\[6pt]
+ 0.0223, & 6/25\le p\le1/2 .
+ \end{cases}
+\end{equation}
+In particular $A$ has worst regret $K$, and is minimax, on the class of experiments with $b_1b_2\ge0$. This class contains all experiments with identical forecasters, where $b_1b_2=b_1^2$, and more generally all in which the two reports have equal second moments (equivalently $b_1=b_2$). Within it, regret $K$ is attained only at $p=p_*$ with both marginal laws equal to $(1-2p_*)\delta_0+2p_*\delta_{1/2}$, up to relabelling.
+\end{theorem}
+
+ABS stated Conjecture~3 for conditionally i.i.d.\ signals; Theorem~\ref{thm:avg} covers that case. Both $A$ and $F$ are thus minimax for identical forecasters, although they differ, for example at agreeing reports. Minimax theory alone does not decide whether a unanimous pair should be extremised.
+
+\begin{proof}[Proof of Theorem~\ref{thm:avg}, given Lemma~\ref{lem:pointwise}]
+Write $\bar x=(x+y)/2$, $u=xy$, $v=(1-x)(1-y)$, $d=(1-p)u+pv$ and $e=(1-\bar x)u+\bar xv$; these symbols are local to this section. Then $A=u(1-\bar x)/e$ and $Q=u(1-p)/d$. The joint law of the reports has density $d/[p(1-p)]$ with respect to the product $\mu_1\otimes\mu_2$ of the marginal laws. Multiplying $(A-Q)^2$ by this density gives the integrand
+\[
+ R=\frac{N}{p\,D},\qquad N=u^2v^2(\bar x-p)^2,\qquad D=(1-p)\,d\,e^2,
+\]
+extended by zero to the corners. So $R_P(A)=\int R\,\dd(\mu_1\otimes\mu_2)$.
+
+For $0<p\le6/25$, Lemma~\ref{lem:pointwise}(a) gives $p^2R\le xy\,G(K)+(p-x)y\,g(y)+(p-y)x\,g(x)$ with $g(z)=(p^2/8)\ind\{z\le1/5\}$ and
+\[
+ G(K)=K-\tfrac{2}{25}(x-\tfrac12)(y-\tfrac12)-\tfrac1{1000}\big[(x-\tfrac12)^2+(y-\tfrac12)^2+(p-p_*)^2\big].
+\]
+Integrate against $\mu_1\otimes\mu_2$. The term $(p-x)y\,g(y)$ integrates to zero, because $\E X_1=p$ and the factor in $y$ does not depend on $x$; likewise for the other correction. Weighting $\mu_1\otimes\mu_2$ by $xy/p^2$ gives the product of the two laws conditional on $Y=1$. Dividing by $p^2$ therefore turns the first term into $K-\tfrac2{25}b_1b_2-(c_1+c_2+(p-p_*)^2)/1000$. This is the first line of \eqref{eq:stability}. For $6/25\le p\le1/2$, Lemma~\ref{lem:pointwise}(b) gives $R\le 0.0223+(x-p)\Gamma(y)+(y-p)\Gamma(x)$, and the corrections again integrate to zero.
+
+If $b_1b_2\ge0$ the right side is at most $K$, and equality needs $p=p_*$ and $c_1=c_2=0$. Then all reports equal $1/2$ given $Y=1$, and the mean constraint forces the stated laws. The lower bound in Theorem~\ref{thm:two} uses exactly these laws, so $A$ is minimax.
+\end{proof}
+
+\begin{lemma}[Pointwise bounds]\label{lem:pointwise}
+With the notation of the proof above, for all $x,y\in[0,1]$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.5em]
+\item if $0<p\le 6/25$, then $p^2R\le xy\,G(K)+(p-x)y\,g(y)+(p-y)x\,g(x)$;
+\item if $6/25\le p\le1/2$, then $R\le 223/10000+(x-p)\Gamma(y)+(y-p)\Gamma(x)$, where, with $s=1-2p$ and $\zeta=2z-1$,
+\[
+ 100\,\Gamma(z)=15s+46s^3+(6+11s^2)\zeta-(2s+29s^3)\zeta^2+(2s^2-5)\zeta^3 .
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}[How the lemma is proved]
+After clearing positive denominators both statements become polynomial inequalities in $(x,y,p)$ on boxes. We split the domain into $8$ initial boxes (with two changes of variable near the corner $x=0$, $y=1$, where two denominators vanish together), expand each polynomial in a tensor Bernstein basis, and bisect until all coefficients are nonnegative. This gives $179$ accepted boxes. The constant $K$ is replaced by the rationals $0.02254<K<0.02255$, which is legitimate because $G$ increases with its argument. Near the unique point $(1/2,1/2,p_*)$ where (a) is an equality, the polynomial and its gradient vanish exactly, and its Hessian is shown positive definite on a box by checking $320$ Bernstein coefficient matrices. All arithmetic is exact. Appendix~\ref{app:avgcert} gives the full list of boxes and the method; \texttt{verify\_average.py} performs the computation, and \texttt{second/check.py} is a separate implementation of the same certificate in pure integer arithmetic, with a Taylor bound at the stationary point in place of the Hessian test.
+\end{proof}
+
+\paragraph{A second certificate with different constants}
+A second proof was constructed independently. It splits the prior range at $3/10$, uses a pointwise majorant with a cubic correction $\psi(z)=(z-\tfrac12)^2(1-z)\{e_1z+e_2(z-\tfrac12)^2\}$ and five prior-dependent pairs of coefficients, and a central bound $0.0215$ on $[3/10,1/2]$. It yields the same conclusion, with $2/25$ replaced by a piecewise constant between $0.068$ and $0.082$ (Appendix~\ref{app:avgcert2}). It is verified on $320$ boxes with $2016$ Hessian matrices by \texttt{verify\_iid.py}, and on a different subdivision of $770$ boxes by \texttt{verify\_independent.py}. The two certificates share no majorant, so an error in either would have to be matched by an error in the other for the theorem to fail undetected. We regard the result as a computer-assisted proof, checked by four exact implementations, but not formally verified.
+
+\paragraph{Stability of the worst case}
+Theorem~\ref{thm:avg} also says how close a near-worst experiment must be to the extremal one. Suppose $b_1b_2\ge0$ and $R_P(A)>0.0223$, and put $\varepsilon=K-R_P(A)$ and $P^\circ_s=(1-2s)\delta_0+2s\delta_{1/2}$. Then $(p-p_*)^2+c_1+c_2\le1000\varepsilon$, and in the first Wasserstein distance
+\[
+ W_1(\mu_i,P^\circ_{p_*})\le|p-p_*|+4p\sqrt{c_i}=O(\sqrt\varepsilon).
+\]
+To see this, round each report $x$ to $1/2$ with probability $\min(2x,1)$ and to $0$ otherwise; below $1/2$ this costs $4x(1/2-x)$, above it $x-1/2$. Restoring the mass at $1/2$ to $2p$ costs another $\E(X_i-1/2)_+$. The total is at most $4\E[X_i|X_i-\tfrac12|]\le4p\sqrt{c_i}$ by Cauchy--Schwarz under $Y=1$. Moving from $P^\circ_p$ to $P^\circ_{p_*}$ costs $|p-p_*|$. The square-root rate is sharp, because the regret $\tfrac{p}{1-p}(\tfrac12-p)^2$ of the extremal family has a nondegenerate maximum at $p_*$.
+
+\subsection{Unequal forecasters}
+
+\begin{proposition}[Average-prior rule, unequal forecasters]\label{prop:avghet}
+The polynomial $8z^5-12z^4+17z^3-24z^2+11z-1$ has exactly one root $\alpha$ with $0.11974820040<\alpha<0.11974820041$. The worst regret of $A$ over all conditionally independent experiments is
+\[
+ \frac{-182\alpha^4+109\alpha^3-300\alpha^2+271\alpha-27}{50}=0.0259923583\ldots .
+\]
+Up to exchange and relabelling, it is attained only when one forecaster always reports the prior $\alpha$ and the other reports $0$ or about $0.745834$.
+\end{proposition}
+
+This confirms, with a certificate, the numerical value $0.0260$ reported by ABS. The rule $F$ reduces the unrestricted worst case by about $13.3\%$. The proof is computer-assisted: a pointwise certificate with $449$ boxes and $784$ Hessian matrices, described in Appendix~\ref{app:avghet} and checked by \texttt{verify\_general\_average.py}.
+
+\section{How stable is the two-expert answer?}\label{sec:robust}
+
+\begin{goal}Real reports are rounded, and real evidence overlaps. This section gives the first-order cost of both departures from the model. Proofs are in Appendix~\ref{app:robust}.\end{goal}
+
+\subsection{Rounded reports}
+Suppose the forecasters' probabilities are Bayesian but the combiner receives them rounded to the nearest point of a grid with mesh $h=1/(2j)$, $j$ a positive integer (so that $1/2$ is a grid point). Ties may be broken by any fixed convention. The oracle still sees the original evidence. Write $R_2^{\ci}(h)$ and $R_2^{\iid}(h)$ for the minimax regrets with rounded reports.
+
+\begin{theorem}[Rounding]\label{thm:round}
+As $h\downarrow0$,
+\[
+ R_2^{\iid}(h)=K+\frac{p_*(1/2-p_*)}{1-p_*}\,h+o(h),\qquad
+ R_2^{\ci}(h)=K+\frac{1/2-p_*}{4(1-p_*)^2}\,h+o(h).
+\]
+The coefficients are about $0.07295$ and $0.11803$. Applying $F$ directly to the rounded reports attains both expansions. The same holds if the reports are distorted by unknown measurable maps that move each report by at most $h/2$ within $[0,1]$.
+\end{theorem}
+
+At one percentage point ($h=0.01$) the first-order cost is about $0.0007$ for identical and $0.0012$ for unequal forecasters, that is $3\%$ and $5\%$ of $K$. At five points it is about $16\%$ and $26\%$ of $K$. The cost is larger for unequal forecasters because their worst case can place the decisive report pair near $(p_*,1-p_*)$, where the rule is most sensitive, while identical forecasters are worst at $(1/2,1/2)$. The asymptotic statement can be complemented by an exact example. At prior $1/5$, let each forecaster's signal be high with probability $1$ if $Y=1$ and $31/126$ if $Y=0$, so that a high signal gives the report $0.504$, recorded as $0.50$ at one percentage point. Both signals are high with probability $986/3969$, and then $Q=3969/4930$. Together with its reflection, this forces worst regret at least $\tfrac{986}{3969}\big(\tfrac{3969}{4930}-\tfrac12\big)^2=1131008/48917925\approx0.023121>K$ for every rule using rounded reports, even for identical forecasters.
+
+\subsection{Weakly dependent evidence}
+For an arbitrary experiment $P$, let $P^\perp$ keep the prior and the two conditional laws of each signal given $Y$ but make the signals independent given $Y$. The reports are the same functions of the signals under both. Measure dependence by the conditional mutual information of the signals,
+\[
+ I_P(S_1;S_2\mid Y)=D_{\mathrm{KL}}(P\,\|\,P^\perp)\quad\text{(in nats)},
+\]
+and let $R_2(\iota)$ be the minimax regret over experiments with $I_P\le\iota$. The oracle still sees both signals and knows their joint law.
+
+\begin{theorem}[Weak dependence]\label{thm:dep}
+With $c_*=(1-p_*)^2-1/4$ and $\kappa=c_*\,t_*(1-t_*)\sqrt{2(1-p_*)}\approx0.092793$,
+\[
+ R_2(\iota)=K+\kappa\sqrt\iota+o(\sqrt\iota)\qquad(\iota\downarrow0).
+\]
+The same expansion holds for the worst regret of $F$, and, if the two conditional signal laws must coincide, for the minimax value and for the average-prior rule. For every $\iota$, the worst regret of $F$ is also at most $K+\sqrt{2\iota}+\iota/2$.
+\end{theorem}
+
+The worst small dependence makes the two forecasters less likely to report $1/2$ together when the event does not occur. A joint report of $1/2$ then becomes stronger evidence for the event, and the mirror-image experiment makes it stronger evidence against; the combiner cannot tell which. The square-root dependence on $\iota$ is steep at the start: $\iota=0.001$ nats adds about $13\%$ to $K$ to first order, and $\iota=0.01$ about $41\%$. The remainder term has no explicit range, and conditional mutual information of the signals cannot be estimated from the reports alone. The theorem shows how sensitive the guarantee is; it does not measure dependence in any particular panel.
+
+\section{Many forecasters}\label{sec:many}
+
+\begin{goal}This section shows that with $n$ conditionally independent forecasters the best guarantee approaches the trivial value $1/4$, and determines how fast: the gain over always forecasting $50\%$ is $M_n/n$ up to a smaller error, with $M_n$ an explicit Gaussian optimisation. Proofs are in Appendix~\ref{app:many}.\end{goal}
+
+It may seem paradoxical that more forecasters make the guarantee worse. The reason is that the combiner must protect itself in every experiment simultaneously. With many forecasters, the hidden prior acts like one more piece of evidence that every forecaster shares, and the combiner cannot separate it from the evidence that the forecasters saw individually. The oracle, which knows the prior, can. A second danger is that a few forecasters may hold nearly decisive evidence that a plain average dilutes.
+
+\paragraph{A Gaussian benchmark}
+Let $N$ be standard normal and $W=2Y-1$ a fair sign. Define $\Bg(u)$ as the Bayes risk (in squared error for $Y$) of predicting $Y$ from the observation $\sqrt u\,W+N$. Completing the square in the two normal densities gives
+\begin{equation}\label{eq:Bg}
+ \Bg(u)=\tfrac14\,e^{-u/2}\,\E\sech(\sqrt u\,N),\qquad
+ M_n=\min_{u\ge0}\{u+n\Bg(u)\}.
+\end{equation}
+The function $\Bg$ decreases from $1/4$ at $u=0$ and is convex. For large $u$, $\Bg(u)\sim\tfrac14\sqrt{\pi/(2u)}\,e^{-u/2}$.
+
+\begin{theorem}[Many forecasters]\label{thm:many}
+Let $\mathcal C$ be $\ci$ or $\iid$ and $\Delta_n^{\mathcal C}=1/4-R_n^{\mathcal C}$.
+\begin{enumerate}[label=(\alph*),leftmargin=1.5em]
+\item For every $n\ge2$, $n\Delta_n^{\mathcal C}\le M_n$. As $n\to\infty$,
+\begin{equation}\label{eq:manyexp}
+ n\Delta_n^{\mathcal C}=M_n+O\big(n^{-1/2}(\log n)^5\big),\qquad
+ M_n=2\log n-\log\log n+2+\log(\pi/256)+o(1).
+\end{equation}
+\item For every $v>0$ and $n\ge2$,
+\begin{equation}\label{eq:finite}
+ R_n^{\ci}\ \ge\ R_n^{\iid}\ \ge\ \Bg\big(4nv/(n+1)\big)-\Bg\big((n+1)v\big).
+\end{equation}
+\item For every $n\ge3$, $R_n^{\iid}>0.0227>K$: two forecasters are strictly easier to combine than any larger panel.
+\item The lower bounds remain true if every forecaster must have a finite signal space.
+\item The upper bound in (a) is attained, up to the stated error, by the rule that depends on the reports only through the averages $\bar z$ of $z_i=2X_i-1$ and $\overline{z^3}$ of $z_i^3$:
+\begin{equation}\label{eq:crowd}
+ f_n=\frac{1+\clip_{[-1,1]}(g)}{2},\quad
+ g=(2-\rho)\,\bar z+\frac{\beta}{n}\clip_{[-\eta,\eta]}\Big(n\big(\overline{z^3}-\bar z^{\,3}\big)\Big),
+\end{equation}
+with $\ell=1+\tfrac1{10}\log n$, $\rho=\ell^4/\sqrt n$, $\beta=\ell^3$ and $\eta=\ell^{3/2}$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Reading the theorem}
+The gain over forecasting $50\%$, $\Delta_n$, is about $(2\log n)/n$: for $100$ forecasters at most about $0.05$, compared with a maximum possible $0.25$. The rule \eqref{eq:crowd} roughly doubles the distance of the average report from $1/2$, and adds a small correction that grows when some reports are extreme while the average is not. The correction is what protects against the ``hidden expert''. The theorem does not say that \eqref{eq:crowd} is a good rule at any particular panel size; its constants are chosen for the proof. The two-term expansion of $M_n$ converges slowly: its error, in units of $1/n$, is about $0.3$ at $n=1000$ and still about $0.13$ at $n=10^9$. Use $M_n$ itself, or the certified finite bounds below, for numbers.
+
+\begin{proof}[Heuristic for the lower bound]
+Draw a fair outcome and a hidden prior log-odds $\Theta$ that is itself Gaussian given $W$, so that the prior looks like one more signal. Given $\Theta$, give each forecaster an independent Gaussian log-likelihood. For each fixed $\Theta$ this is an admissible experiment with identical forecasters. A combiner that sees only the reports can at best use their average log-odds, whose signal-to-noise ratio is a factor $4n/(n+1)^2$ smaller than the oracle's. Averaging regrets over $\Theta$ bounds the worst case from below, and gives \eqref{eq:finite}. Optimising $v$ and using convexity gives the lower half of (a).
+\end{proof}
+
+\paragraph{Why the extra correction is needed}
+Without the cubic term, an experiment in which a few forecasters occasionally see decisive evidence, while the rest see almost nothing, defeats any linear correction of the mean (Theorem~\ref{thm:mean}). The correction forces such reports to be rare in any experiment that is hard for the rule. In the remaining hard experiments all evidence is weak and the Gaussian benchmark applies, by a Lindeberg-type replacement argument with a fourth-moment error (Appendix~\ref{app:many}).
+
+\begin{table}[t]\centering\small
+\caption{Certified bounds on the minimax regret for $n$ forecasters. The lower bound applies to both classes and uses \eqref{eq:finite} with $u=(n+1)v$ as shown. The upper bounds come from the plain mean ($n<100$; for $n=3$ the unequal-forecaster bound $1/9$ also bounds the identical case), from the adjusted mean (Theorem~\ref{thm:mean}, $n\ge100$) and from Proposition~\ref{prop:flag} ($n=100$). All values are rounded outwards and checked with rational interval arithmetic by \texttt{verify\_finite.py}. The two-term formula is the asymptotic expression in \eqref{eq:manyexp} without the $o(1)$.}\label{tab:finite}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$n$ & $u$ & Lower, both classes & Upper, identical & Upper, unequal & Two-term formula\\\midrule
+3 & 1.443 & 0.023104 & 0.111112 & 0.111112 & (exceeds $1/4$)\\
+5 & 1.662 & 0.046840 & 0.145589 & 0.160000 & 0.1815\\
+10 & 2.091 & 0.085979 & 0.178817 & 0.202500 & 0.1129\\
+25 & 2.885 & 0.138784 & 0.211013 & 0.230400 & 0.1353\\
+100 & 4.523 & 0.199233 & 0.236361 & 0.240000 & 0.1972\\
+1\,000 & 8.090 & 0.240466 & 0.248031 & 0.249002 & 0.2405\\
+10\,000 & 12.195 & 0.248601 & 0.249745 & 0.249901 & 0.2486\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.72\linewidth]{figures/fig2_panels.pdf}
+\caption{Certified bounds on the minimax regret from Table~\ref{tab:finite}, against the number of forecasters (log scale). The asymptotic two-term formula (dotted) is unreliable for small panels; at $n=100$ it lies below the certified lower bound. Drawn by \texttt{code/numerics/figures.py}.}\label{fig:panels}
+\end{figure}
+
+Table~\ref{tab:finite} and Figure~\ref{fig:panels} show that the asymptotic formula should not be used for small panels: at $n=100$ it gives about $0.1972$, below the certified lower bound $0.1992$. The gap between the lower and upper columns is large for small $n$; closing it is the main open problem left by this paper.
+
+\subsection{Three forecasters: a numerical bracket}\label{sec:three}
+For three forecasters the certified range in Table~\ref{tab:finite} is wide: $0.0231\le R_3^{\iid}\le R_3^{\ci}\le1/9$. A cheap numerical experiment narrows the upper end. Consider rules of the product of odds that average two plug-in Bayes updates at prior log-odds $\pm c$, as $F$ does for two forecasters with $c=\log(3+2\sqrt2)$. By Lemma~\ref{lem:reduce}, the worst regret of such a rule at each prior is a one-dimensional concave-envelope problem. Choosing $c=2.625$ (priors of about $6.8\%$ and $93.2\%$) gives worst regret about $0.0451$ on a fine grid of priors and posterior laws, refined by local optimisation; the worst prior is about $0.113$ (\texttt{numerics/three\_experts.py}). Each grid value is the regret of an explicit experiment, so it is a lower estimate of the rule's worst case; that the true supremum is not much larger is plausible but not proved. Thus, numerically, $0.0231\le R_3^{\ci}\lesssim0.0451$: three conditionally independent forecasters can be combined with worst regret roughly twice $K$, far below the plain-mean bound $1/9$. We did not try to certify the upper value or to find the exact minimax rule.
+
+\section{What should a platform keep?}\label{sec:keep}
+
+\begin{goal}A forecasting platform may store only a summary of the reports, such as their average. This section determines how much of the attainable gain over forecasting $50\%$ each common summary retains. Table~\ref{tab:keep} collects the answers; proofs are in Appendices~\ref{app:logodds} and \ref{app:mean}.\end{goal}
+
+\begin{table}[t]\centering\small
+\caption{Leading term of the best worst-case gain $1/4-R$ over the constant forecast $1/2$, when the rule may use only the stated information. Larger is better. ``Identical'': conditionally i.i.d.\ forecasters; ``unequal'': conditionally independent, possibly different.}\label{tab:keep}
+\begin{tabular}{@{}lccl@{}}\toprule
+Information kept & Identical & Unequal & Source\\\midrule
+Plain average of reports (no adjustment) & $(\log n)/(4n)$ & $1/(2n)$ & Thm~\ref{thm:mean}\\
+Best function of the average & $(\log n)/(2n)$ & $1/n$ & Thm~\ref{thm:mean}\\
+Best function of the sum of log-odds & $2(\log n)/n$ & $(\log n)/(2n)$ & Thms~\ref{thm:logodds}, \ref{thm:repeat}\\
+Averages of $z_i$ and $z_i^3$ & $2(\log n)/n$ & $2(\log n)/n$ & Thm~\ref{thm:many}\\
+All reports & $2(\log n)/n$ & $2(\log n)/n$ & Thm~\ref{thm:many}\\\bottomrule
+\end{tabular}
+\end{table}
+
+The two simple summaries fail in opposite situations. The average loses most when forecasters are unequal: one well-informed forecaster disappears into an average of uninformed ones. The sum of log-odds handles that case partly, because a near-certain report has a large log-odds, but it cannot distinguish one very confident forecaster from many mildly confident ones, which the hidden prior can imitate. For identical forecasters the sum of log-odds loses nothing to leading order, while the average still loses half. Keeping the average and the average cube recovers everything.
+
+\subsection{Keeping only the sum of log-odds}
+
+With the prior known, the sum of log-odds is all the oracle needs, by \eqref{eq:odds}. With the prior hidden, for two forecasters it still suffices (Theorem~\ref{thm:two}). For large unequal panels it does not. Let $R_n^{\mathrm{lo}}$ be the minimax regret over $\ci$ when the rule may use only $\sum_i\logit X_i$ (including the values $\pm\infty$).
+
+\begin{theorem}[Sum of log-odds]\label{thm:logodds}
+As $n\to\infty$,
+\[
+ \frac14-R_n^{\mathrm{lo}}=\frac{\log(2n)+1+o(1)}{2n}.
+\]
+It is attained by $1/2+\clip_{[-1/4,1/4]}\big((1-(\log n)^{-2})\tanh(\bar\lambda/2)\big)$, with $\bar\lambda$ the mean report log-odds.
+\end{theorem}
+
+The worst case hides one informative forecaster among $n-1$ uninformed ones, with a Gaussian prior that blurs the shift. A forecaster with log-likelihood ratio $\pm\log(2n)$ changes the mean log-odds by only $\log(2n)/n$, which the prior's spread can mimic, while the oracle predicts almost perfectly.
+
+Between these extremes, suppose each type of forecaster (each pair of conditional signal laws) must occur at least $k$ times in the panel. Write $R_{n,k}^{\mathrm{lo}}$ for the corresponding minimax regret with only the sum of log-odds, and $L=\log n$. Define
+\[
+ C_k=\frac{\lfloor(k+1)^2/4\rfloor}{k(k+1)},\qquad w_k(s)=\operatorname{arcosh}(e^{s/k}),\qquad D_k(s)=k\,w_k(s)\tanh w_k(s),
+\]
+and let $u_n$ be the minimiser in \eqref{eq:Bg}, so that $M_n=u_n+n\Bg(u_n)$.
+
+\begin{theorem}[Repeated forecaster types]\label{thm:repeat}
+Let $d_{n,k}=1/4-R_{n,k}^{\mathrm{lo}}$. As $n\to\infty$:
+\begin{align*}
+ k=o(L) &\ \Longrightarrow\ d_{n,k}\sim \frac{L}{4C_kn},\qquad
+ k/L\to\lambda\in(0,\infty)\ \Longrightarrow\ d_{n,k}\sim \frac{D_k(L)}{n},\\
+ k/L\to\infty &\ \Longrightarrow\ d_{n,k}=\frac{D_k(u_n/2)}{n}+\Bg(u_n)+o(1/n).
+\end{align*}
+The rule of Theorem~\ref{thm:logodds} attains these values without knowing the types. If $k/L^2\to\lambda\in(0,\infty]$, then
+$R_{n,k}^{\mathrm{lo}}=R_n^{\iid}+\frac{2}{3\lambda n}+o(1/n)$ (with $1/\infty=0$). Hence compression to the sum of log-odds costs $o(1/n)$ if and only if $k/L^2\to\infty$.
+\end{theorem}
+
+The leading coefficient of $L/n$ in the gain rises from $1/2$ (one potentially decisive forecaster, $k=1$) to $1$ (repetitions growing more slowly than $L$) and to $2$ (faster than $L$). The proof of Theorem~\ref{thm:repeat} is the most condensed in the paper; readers should treat it with corresponding care. It uses a sharp inequality between two standard measures of how distinguishable two distributions are, which may be of independent interest.
+
+\begin{lemma}[Chernoff information at fixed Jeffreys divergence]\label{lem:jeffreys}
+Let $f_0,f_1$ be probability densities with $j=\int(f_1-f_0)\log(f_1/f_0)<\infty$ (the Jeffreys divergence, the sum of the two relative entropies), and $\chi(s)=\int f_1^sf_0^{1-s}$. Define $\Psi(j)=\log\cosh w$ where $w\ge0$ solves $4w\tanh w=j$. Then for every $0<s<1$,
+\[
+ -\log \chi(s)\le\Psi(j).
+\]
+Equality holds at $s=1/2$ for the binary laws with probabilities $(1\pm\tanh w)/2$. $\Psi$ is increasing and convex with $\Psi(j)=j/8+j^2/192+O(j^3)$.
+\end{lemma}
+
+In words: at a given total relative entropy, two distributions are hardest to tell apart by the Chernoff criterion when they are a pair of symmetric coins. The bound $j/4$ implied by the resistor-average inequality of Johnson and Sinanovi\'c \cite{johnson} is weaker. Sason \cite{sason} minimises Chernoff information at fixed total variation. Salazar \cite{salazar} gives a sharp bound for laws related by an involution, which controls the average of $\chi(s)$ and $\chi(1-s)$ but not each separately. The reduction to two-point laws is a special case of the convex-hull principle of Harremo\"es and Vajda \cite{hv}. The proof (Appendix~\ref{app:logodds}) also applies to finite-dimensional quantum states through the representation of Nussbaum and Szko\l a \cite{ns}.
+
+\subsection{Keeping only the average}
+
+A platform may store only the average report and try to correct it later, for example by extremising. Let $R_n^{\mathcal C,\mathrm{mean}}$ be the minimax regret over rules that are \emph{any} function of $n$ and the average report, and $R_n^{\mathcal C,\mathrm{raw}}$ the worst regret of the unadjusted average.
+
+\begin{theorem}[Average only]\label{thm:mean}
+As $n\to\infty$,
+\[
+ \frac14-R_n^{\ci,\mathrm{mean}}=\frac{n}{(n+1)^2}+O\!\left(\frac{2^{-n/16}}{n^2}\right),\qquad
+ \frac14-R_n^{\iid,\mathrm{mean}}=\frac{\log n+1+o(1)}{2n}.
+\]
+More precisely, for all $n\ge100$,
+\[
+ 0\le\frac14-\frac{n}{(n+1)^2}-R_n^{\ci,\mathrm{mean}}\le\frac{\ind\{n\text{ even}\}\,2^{1-\lfloor n/16\rfloor}}{4(n+1)^2},
+\]
+so the value is exact for odd $n\ge101$, attained by the forecast $1/2+\clip\big(\tfrac{2n}{n+1}(\bar X-\tfrac12)\big)$ clipped to $[0,1]$. For the unadjusted average,
+\[
+ R_n^{\ci,\mathrm{raw}}=\frac{(1-1/n)^2}{4}\quad(n\ge2),\qquad
+ \frac14-R_n^{\iid,\mathrm{raw}}=\frac{\log(2n)+1+o(1)}{4n}.
+\]
+\end{theorem}
+
+So with unequal forecasters the best correction of the average doubles its distance from $1/2$ (slope $2n/(n+1)$) and gains only about $1/n$; the worst case is one perfectly informed forecaster among uninformed ones. For $n=100$ the best function of the average has worst regret between $0.24019703950589$ and $0.24019703950594$, and the unadjusted average exactly $0.245025$.
+
+\begin{proposition}[A three-valued flag beats every correction of the average at $n=100$]\label{prop:flag}
+For $100$ conditionally independent forecasters, the following rule has worst regret below $0.2400$: take $\phi_0=\tfrac12+\clip(\tfrac{200}{101}(\bar X-\tfrac12))$; if some report is at most $0.015$ or at least $0.985$, mix $0.997\phi_0$ with $0.003$ times the share of such extreme reports that point to the event. Every function of the average alone has worst regret above $0.24019$.
+\end{proposition}
+
+The margin, about $0.0002$, is tiny; the point is that a strict separation already holds at a moderate panel size, not that the flag is a useful rule. (The proof in Appendix~\ref{app:mean} uses the first extreme report in a fixed order; averaging that rule over all orders gives the order-free rule stated here and, by convexity of squared loss, the same guarantee.)
+
+\section{A design check and a look at human forecasts}\label{sec:empirical}
+
+\begin{goal}The theorems concern the worst case for Bayesian forecasters. This section asks how the rules compare on a published laboratory design, first with exactly Bayesian reports and then with the reports that people actually gave. It is exploratory and is not used in any proof.\end{goal}
+
+\paragraph{The design}
+Kong, Wang and Wang \cite{kong} asked participants to infer which of two boxes a coloured ball came from. The probability of the left box and the fractions of red balls in the two boxes each range over $0.1,0.2,\ldots,0.9$. At each prior there are $81$ ``channels''; pairing channels with replacement gives $9\cdot81\cdot82/2=29{,}889$ designs. For each design we compute the regret exactly, weighting its four colour pairs by their probabilities, and give each design equal weight.
+
+\begin{table}[t]\centering\small
+\caption{Regret on the $29{,}889$ designs of \cite{kong}: mean over designs and maximum. Left: exactly Bayesian reports (recomputed by \texttt{empirical/bench/benchmark.py}). Right: reports elicited from participants, reanalysed from the authors' public file (values from \texttt{empirical/human/reconstruction.txt}; reproducing them requires downloading that file, Appendix~\ref{app:repro}). Maxima over this finite design are not suprema over all experiments.}\label{tab:empirical}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ &\multicolumn{2}{c}{Bayesian reports}&\multicolumn{2}{c}{Participants' reports}\\
+ \cmidrule(lr){2-3}\cmidrule(l){4-5}
+ Rule& Mean& Maximum& Mean& Maximum\\\midrule
+ $F$ (Theorem~\ref{thm:two}) & 0.007776& 0.018906& 0.064785& 0.228805\\
+ Plain average & 0.009106& 0.040000& 0.062840& 0.215496\\
+ Average-prior $A$& 0.007561& 0.020991& 0.063916& 0.220291\\
+ Geometric mean of odds & 0.007979& 0.022625& 0.062891& 0.211949\\
+ Log-odds weight $0.5168$ & 0.007705& 0.021390& 0.062988& 0.213600\\
+ Base-rate balancing $0.9$ \cite{kong} & 0.007332& 0.022147& 0.065386& 0.226861\\
+ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bayesian reports}
+The recomputation reproduces all $22$ means and maxima in the first two rows of Table G1 of \cite{kong} to their four decimal places. Among the $14$ rules evaluated, $F$ has the smallest maximum, as the theory predicts. Three rules have lower means; on this design, typical-case and worst-case rankings differ. Restricted to the $23{,}652$ designs where both channels are informative, $F$ has mean $0.008304$ against $0.008327$ for $A$, which reverses their order on the full design. Equal weights on designs are a convention, not an estimate of how often such situations arise.
+
+\paragraph{Participants' reports}
+The authors' public file contains $17{,}340$ responses from $289$ participant identifiers (the article reports $291$ completers; the file does not explain the difference). Within each design we average over all assignments of two different participants to the two channels, $4{,}212{,}899$ assignments in all. These reuse the same responses many times and are not independent observations. On these reports the plain average has a lower mean regret than $F$, by $0.001944$; deleting any one participant gives differences between $0.001373$ and $0.001999$. These ranges describe influence within the file, not sampling uncertainty. Our reconstruction reproduces all $11$ maxima in Table 3 of \cite{kong} to four decimals but none of the $11$ means at that precision (for example, $0.06284$ against $0.0627$ for the plain average); five different treatments of contradictory certainties do not account for the difference, and the public materials do not settle it. Rounding the Bayesian reports to $1$, $5$ or $10$ percentage points keeps $F$ ahead of the plain average, so rounding alone does not explain the reversal.
+
+\paragraph{What this shows}
+For Bayesian reports, the worst-case advantage of $F$ appears on a realistic design, but its advantage in the mean is modest and not uniform. Human reports in this experiment depart from the Bayesian model. Many are rounded to whole percentages, and some are $0$ or $100\%$; $F$ turns any pair containing such a report into a certainty. The guarantee of Theorem~\ref{thm:two} then does not apply, and on these data the extremising rules do worse than the plain average. The experiment uses prescribed signal probabilities rather than realised outcomes, so it cannot say how the rules would perform on real forecasting questions.
+
+\section{Using the results}\label{sec:practice}
+
+\begin{goal}This section turns the theorems into advice, summarises the paper in plain English, and lists its limitations and the main open questions.\end{goal}
+
+\subsection{Guidance for people combining forecasts}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Two Bayesian sources with independent evidence, base rate unknown.} Use $F$: multiply the two reported odds to get $r$, and report $r(r+3)/(r^2+6r+1)$. It needs no estimate of which source is better informed, and no other rule has a better worst-case guarantee. The function \texttt{pair} in \texttt{code/rules.py} implements it. For example, $(0.6,0.8)\mapsto0.740$, $(0.7,0.7)\mapsto0.726$, $(0.9,0.2)\mapsto0.604$ and $(0.9,0.1)\mapsto0.5$.
+\item \emph{If the two sources are known to be similarly informed,} the average-prior rule (\texttt{average\_prior}) has the same guarantee and never extremises a unanimous pair. If both forecasters may simply be repeating the base rate, this is the safer choice.
+\item \emph{Human judgements.} The guarantee assumes calibrated Bayesian reports. For unverified human probabilities, and especially for reports of exactly $0$ or $100\%$, Section~\ref{sec:empirical} found that the plain average did slightly better in the mean. Do not replace a working average with $F$ on the strength of Theorem~\ref{thm:two} alone.
+\item \emph{Rounded reports.} Reports at one percentage point cost a few per cent of the guarantee; at five points, up to about a quarter of it (Theorem~\ref{thm:round}).
+\item \emph{Shared evidence.} Even slight dependence between the sources' evidence erodes the guarantee quickly, in proportion to the square root of the dependence (Theorem~\ref{thm:dep}). If sources may share information, the conditional-independence guarantees should not be relied on.
+\item \emph{Large panels.} No rule can guarantee much in the worst case: the best gain over forecasting $50\%$ is about $2(\log n)/n$. If a platform stores summaries, it should keep the averages of $z_i=2X_i-1$ and of $z_i^3$, not just the average report. The functions in \texttt{code/panel\_rules.py} implement the summaries used in the proofs; their constants were chosen to make the proofs work and are not tuned for use.
+\end{enumerate}
+
+The ranking of the assumptions by how much the conclusions depend on them is roughly: conditional independence first (Theorem~\ref{thm:dep}), then Bayesian calibration of the reports (Section~\ref{sec:empirical}), then exact rather than rounded reports (Theorem~\ref{thm:round}).
+
+\subsection{Plain-English summary}
+Two experts each give a probability for the same event. Each has seen private evidence, and both started from the same base rate, which you do not know. How should you combine their numbers? If you knew the base rate, Bayes' rule would give the perfect answer. Without it, the same pair of numbers can mean different things. This paper finds the best possible guarantee: no method can always come closer to the perfect answer than about $15$ percentage points (root mean square) in the worst case, and one simple formula achieves that, whether or not the experts are equally well informed. A different formula, proposed in 2018 as the natural answer for equally informed experts, is shown to be optimal as well; that part of the proof relies on a large exact computer calculation. With many experts the worst case gets harder, not easier, because the unknown base rate becomes indistinguishable from shared evidence, and we work out exactly how fast. Finally, on data from a laboratory experiment, people's real probabilities did not behave like the theory's ideal forecasters, and simple averaging did slightly better on average.
+
+\subsection{Limitations}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item All guarantees are worst-case. They do not predict typical accuracy, and the optimal worst-case rule need not be the best rule on average for any particular population of questions.
+\item The model assumes Bayesian reports, a common prior and conditionally independent evidence. Theorems~\ref{thm:round} and \ref{thm:dep} quantify two departures only to first order, with unspecified remainders.
+\item The proof of ABS Conjecture~3 (Theorem~\ref{thm:avg}) and of Proposition~\ref{prop:avghet} relies on exact computer certificates. They were implemented and checked independently, but not formally verified.
+\item Theorem~\ref{thm:many} is asymptotic; its error term has no explicit constant. Table~\ref{tab:finite} gives certified bounds, but the gap between them is wide for small panels. The proof of Theorem~\ref{thm:repeat} is the most compressed in the paper.
+\item The human-data analysis is exploratory, relies on one laboratory data set, and does not reproduce all published means of its source.
+\end{itemize}
+
+\subsection{Open problems}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+\item The exact minimax regret for any fixed $n\ge3$, and whether it increases with $n$. Section~\ref{sec:three} gives a numerical bracket for $n=3$.
+\item Whether the gap between $M_n/n$ and the true gain is of order $n^{-3/2}$ up to logarithms, or smaller.
+\item Minimax rules for two forecasters are not unique. Which of them is best under a natural prior over experiments, or most robust to shared evidence?
+\item Guarantees that combine an unknown prior with partly shared evidence, between the conditionally independent model used here and the arbitrary-correlation models of \cite{levyrazin,doil}.
+\end{enumerate}
+
+\subsection{How this paper was produced}
+This paper was drafted with AI assistance. It merges two independently produced manuscripts on the same question, which reached the main two-expert theorem and the proof of Conjecture~3 by different arguments; where both proved a result, the cleaner proof is given in the text and the other is kept as an independent check. All proofs were checked internally by exact computation and by separate internal reviews, including an independent attempt to find counterexamples to the main theorems. The paper has not been peer reviewed. No part is formalised in a proof assistant. Appendix~\ref{app:repro} lists the scripts that replay every computational step.
+
+\clearpage
+\appendix
+\section*{Appendices: reading guide}
+\addcontentsline{toc}{section}{Appendices: reading guide}
+
+The appendices hold the long proofs. Each one can be read on its own after Section~\ref{sec:model}. Symbols defined inside an appendix are local to it, unless they also appear in Table~\ref{tab:notation}.
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.53\linewidth}p{0.22\linewidth}@{}}\toprule
+Appendix & Content & Needed for\\\midrule
+\ref{app:secondtwo} & Second proof of the two-expert majorisation & Thm~\ref{thm:two} (check)\\
+\ref{app:affine} & Affine log-odds rules & Prop.~\ref{prop:affine}\\
+\ref{app:avgcert} & Main certificate for Conjecture 3 & Thm~\ref{thm:avg}\\
+\ref{app:avgcert2} & Second, independent certificate & Thm~\ref{thm:avg} (check)\\
+\ref{app:avghet} & Average-prior rule, unequal forecasters & Prop.~\ref{prop:avghet}\\
+\ref{app:robust} & Rounding and weak dependence & Thms~\ref{thm:round}, \ref{thm:dep}\\
+\ref{app:many} & Many forecasters & Thm~\ref{thm:many}\\
+\ref{app:logodds} & Sum of log-odds and repeated types & Thms~\ref{thm:logodds}, \ref{thm:repeat}, Lemma~\ref{lem:jeffreys}\\
+\ref{app:mean} & Mean only, and the flag rule & Thm~\ref{thm:mean}, Prop.~\ref{prop:flag}\\
+\ref{app:repro} & Scripts, data and replay & all computations\\\bottomrule
+\end{tabular}
+\end{center}
+
+A reader who wants only the main ideas can stop after Appendix~\ref{app:affine}. Appendices~\ref{app:many}--\ref{app:mean} are long estimates in the style of asymptotic statistics; Appendix~\ref{app:logodds} contains the proof flagged in Section~\ref{sec:keep} as the most compressed.
+
+\section{A second proof of the two-expert majorisation}\label{app:secondtwo}
+
+This proof uses a different affine majorant from the one in Section~\ref{sec:two}. By reflection take $0<p\le1/2$, put $t=\odds(p)$, $w=\max(0,t-1/2)$ and, as there, $q=r/(r+t)$. We prove
+\begin{equation}\label{eq:aff2}
+ (F-q)^2\le K\left[(1-w)\frac{q}{p}+w\frac{1-q}{1-p}\right].
+\end{equation}
+At revealing reports the inequality is immediate. Otherwise put $D=r^2+6r+1$ and $\Lambda=(3-t)r+1-3t$, the same $\Lambda$ as in Section~\ref{sec:two}. Clearing denominators gives the equivalent polynomial inequality
+\[
+ K(1+t)(t+r)D^2\big[(1-w)r+wt^2\big]-t\,r^2\Lambda^2\ge0 .
+\]
+
+\paragraph{The range $1/2\le t\le1$}
+Replace $K$ by $1/48<K$ and multiply by $48$; call the result $\mathcal Q$. Substitute $t=(1+2x)/(2+2x)$ and $r=u/v$, and expand $(2+2x)^5v^6\mathcal Q$ as a polynomial in $x,y\ge0$ for the three charts below, which together cover all $r\ge0$. All coefficients are nonnegative; the table records the number of positive coefficients, the least of them and their sum as arithmetic checks.
+\begin{center}\small
+\begin{tabular}{llrrr}\toprule
+$u$ & $v$ & Positive & Least positive & Sum\\\midrule
+$y$ & $2+2y$ &41&192&11\,354\,304\\
+$1+4y$ & $2+2y$ &42&20\,832&1\,026\,539\,904\\
+$2+y$ & $1$ &42&32&2\,558\,736\\\bottomrule
+\end{tabular}
+\end{center}
+Hence the inequality is strict for $r>0$ on this range.
+
+\paragraph{The range $0<t<1/2$}
+Here $w=0$. Cancel $r>0$ and regard
+\[
+ \mathcal C(t)=K(1+t)(t+r)D^2-t\,r\,\Lambda^2=a_3t^3+a_2t^2+a_1t+a_0
+\]
+as a cubic in $t$ with coefficients depending on $r$. One checks that $a_3=-r(r+3)^2<0$, $a_0=KrD^2>0$, and $\mathcal C(1/2)>0$; for the last, note that $w=0$ at $t=1/2$, so $\mathcal C(1/2)=\mathcal Q/(48r)+(K-\tfrac1{48})\tfrac32(\tfrac12+r)D^2$ with $\mathcal Q$ evaluated at $t=1/2$, a sum of a nonnegative and a positive term. If $\mathcal C$ took a nonpositive value in $(0,1/2)$, it would have three positive roots counted with multiplicity, which forces $a_1<0$ and a nonnegative discriminant $\Delta$. Let $E=\Delta/[(r-1)^2D^3]$ after polynomial cancellation. Then:
+\begin{center}\small
+\begin{tabular}{lclccc}\toprule
+Polynomial in $r$&Degree& Signs, highest power first &$r=1/50$&$r=1$&$r=20$\\\midrule
+$a_1$&5&\texttt{++---+}&$+$&$-$&$+$\\
+$E$&10&\texttt{++-------++}&$-$&$-$&$-$\\\bottomrule
+\end{tabular}
+\end{center}
+By Descartes' rule each has at most two positive roots. So $a_1<0$ forces $1/50<r<20$, and on that interval $E<0$, since $E$ has a root on each side of it. Hence $\Delta\ge0$ forces $r=1$, where
+\[
+ \mathcal C(t)=16\big(t-t_*\big)^2\big(\tfrac{1+\sqrt5}{2}-t\big),
+\]
+which is nonnegative on $(0,1/2)$ and vanishes only at $t=t_*$. This proves \eqref{eq:aff2}, with equality for finite positive $r$ only at $r=1$, $p=p_*$. The script \texttt{certificates/two\_experts/product.py} reproduces every expansion, the clearing identity, the signs of $a_3$, $a_0$ and $\mathcal C(1/2)$, and both sign patterns.
+
+\section{Affine log-odds rules (proof of Proposition~\ref{prop:affine})}\label{app:affine}
+
+Write $\tau=35/8$, $\mu=\tau/(1+\tau)=35/43$, $\varrho=11/10$, $\varrho_h=\varrho^{81}$,
+\[
+ l=\frac{\varrho}{\varrho+\tau}=\frac{44}{219},\qquad h_*=\frac{\varrho_h}{\varrho_h+\tau},\qquad \pi_l=\frac{h_*-\mu}{h_*-l}.
+\]
+Then $0<l<\mu<h_*<1$.
+
+\paragraph{Four experiments}
+In the first experiment one forecaster always reports $\mu$; the other reports $l$ with probability $\pi_l$ and $h_*$ otherwise, and given that report the outcome is Bernoulli with that parameter. This is calibrated, has prior $\mu$, and is conditionally independent because one signal is constant. The oracle forecast equals the second report, so the regret is the expectation of $(f-Z)^2$, $Z$ being that report. The products of reported odds are $\varrho$ and $\varrho_h$. Add the experiment with the forecasters exchanged, and the two obtained from these by swapping the outcome labels and replacing every report $x$ by $1-x$. The worst regret is at least the average regret over the four.
+
+\paragraph{Pairing}
+For a rule $f=\sigma(\gamma_0+\gamma_1\logit x+\gamma_2\logit y)$, and $Z\in\{l,h_*\}$, put $s_Z=\logit Z+\logit\mu$ and $D_Z=\logit Z-\logit\mu$. Using $1-\sigma(v)=\sigma(-v)$, the four forecasts scored against $Z$ have arguments $H_Z\pm\gamma_0\pm(\gamma_1-\gamma_2)D_Z/2$ with $H_Z=(\gamma_1+\gamma_2)s_Z/2$, the two signs chosen independently. They form two pairs $\sigma(H_Z\pm\epsilon)$ with possibly different shifts $\epsilon$. Let $\xi=\varrho^{(\gamma_1+\gamma_2)/2}>0$. The unshifted forecasts are $\sigma(H_l)=\xi/(1+\xi)$ and $\sigma(H_{h_*})=\xi^{81}/(1+\xi^{81})$.
+
+For a pair centred at $H$ write $\omega=\tanh(H/2)$, $\nu=\tanh(\epsilon/2)$ and $\theta=2Z-1$. On the scale $q\mapsto2q-1$ the two forecasts are $(\omega\pm\nu)/(1\pm\omega\nu)$, with mean $M=\omega(1-\nu^2)/(1-\omega^2\nu^2)$ and half-difference $\Delta=\nu(1-\omega^2)/(1-\omega^2\nu^2)$. Four times the excess of the pair's average squared error over the unshifted squared error is
+\[
+ (M-\theta)^2+\Delta^2-(\omega-\theta)^2=\frac{(1-\omega^2)\nu^2}{(1-\omega^2\nu^2)^2}\Big[1-3\omega^2+2\omega\theta+\nu^2\big(\omega^2(1-\omega^2)+2\omega^3(\omega-\theta)\big)\Big].
+\]
+At $Z=l$ and $1\le\xi\le2$ we have $0\le\omega\le1/3$ and $-3/5<\theta<0$, so the bracket is positive and shifting cannot reduce the error at $l$.
+
+\paragraph{One variable}
+If $\xi\le1$, each high pair has mean forecast at most $1/2$, and convexity gives average regret at least $(1-\pi_l)(h_*-1/2)^2>0.19$. If $\xi\ge2$, one forecast in each low pair is at least $2/3$, giving at least $\pi_l(2/3-l)^2/2>0.025$. If $53/50\le\xi\le2$, the low pairs give at least $\pi_l(53/103-l)^2>0.0227$. For $1\le\xi\le53/50$ the unshifted high forecast is below $h_*$, the mean of each high pair lies at or below it, and convexity gives the lower bound
+\[
+ \mathcal J(\xi)=\pi_l\Big(\frac{\xi}{1+\xi}-l\Big)^2+(1-\pi_l)\Big(\frac{\xi^{81}}{1+\xi^{81}}-h_*\Big)^2 .
+\]
+
+\paragraph{An exact polynomial certificate}
+Let $W=0.0225984$, $N=164$, $\xi_0=65657/62500$ and
+\[
+ \mathcal P(\xi)=(1+\xi)^2(1+\xi^{81})^2\big(\mathcal J(\xi)-W\big),
+\]
+a polynomial with nine possibly nonzero coefficients $c_{i+81j}=\pi_lA_i(l)B_j+(1-\pi_l)B_iA_j(h_*)-WB_iB_j$ for $i,j\in\{0,1,2\}$, where $B=(1,2,1)$ and $A(q)=(q^2,-2q(1-q),(1-q)^2)$. For every $k=0,\ldots,N$ the two sums
+\[
+ \sum_{i\ge k}c_i\binom ik\xi_0^{\,i-k}\quad\text{and}\quad\sum_{i\le N-k}c_i\binom{N-i}{k}\xi_0^{\,i}
+\]
+are positive; they are the coefficients of $z^k$ in $\mathcal P(\xi_0+z)$ and in $(1+z)^N\mathcal P(\xi_0/(1+z))$. Taking $z\ge0$ covers $\xi\ge\xi_0$ and $0<\xi\le\xi_0$, so $\mathcal J>W$ throughout. All four cases give average regret above $W$, and averaging over randomly drawn coefficients preserves the strict inequality. The script \texttt{certificates/two\_experts/verify\_affine.py} checks all $2\times165$ sums in rational arithmetic. With $\gamma_0=0$ and $\gamma_1=\gamma_2=\log\xi_0/\log\varrho$ the average regret is $\mathcal J(\xi_0)<0.022598413$, so $W$ is within $1.3\times10^{-8}$ of the best lower bound obtainable from these four experiments.
+
+\section{Main certificate for Conjecture 3 (Lemma~\ref{lem:pointwise})}\label{app:avgcert}
+
+We use the notation of the proof of Theorem~\ref{thm:avg}: $\bar x=(x+y)/2$, $u=xy$, $v=(1-x)(1-y)$, $d=(1-p)u+pv$, $e=(1-\bar x)u+\bar xv$, $N=u^2v^2(\bar x-p)^2$, $D=(1-p)de^2$ and $R=N/(pD)$, with $R=0$ at the corners. At contradictory certainties the density vanishes; at equal certainties $A$ and $Q$ agree.
+
+\paragraph{Where the majorant comes from}
+The worst experiment has both forecasters reporting $1/2$ or $0$; this suggested the factors $xy$ and $(x-\tfrac12)(y-\tfrac12)$ in Lemma~\ref{lem:pointwise}(a). The corrections $(p-x)y\,g(y)$ integrate to zero because each report has mean $p$. Linear programming and numerical search helped choose the coefficients; only the exact verification below is needed for validity. To make the dependence on $K$ explicit, define for a parameter $a$
+\[
+ G(a)=a-\tfrac{2}{25}(x-\tfrac12)(y-\tfrac12)-\tfrac1{1000}\Big[(x-\tfrac12)^2+(y-\tfrac12)^2+p^2+\tfrac15(\tfrac32-2p)(1-2a)-\tfrac14\Big].
+\]
+Since $p_*=(1-2K)/5$ and $p_*^2=\tfrac32p_*-\tfrac14$, the last three terms in the bracket equal $(p-p_*)^2$ when $a=K$, so $G(K)$ is the function in Lemma~\ref{lem:pointwise}. $G$ increases with $a$.
+
+\paragraph{The polynomials}
+All decimals below denote exact rationals. Let $K_-=0.02254<K<K_+=0.02255$. Away from the stationary point it suffices to use $G(K_-)$. After clearing positive denominators and cancelling factors that are positive on interiors, we need nonnegativity of
+\begin{align*}
+ \Pi_1&=D\{uG(K_-)+\tfrac{p^2}8[(p-x)y+(p-y)x]\}-pN,\\
+ \Pi_2&=D\{yG(K_-)+\tfrac{p^2}8(p-y)\}-pN/x,\qquad \Pi_3(a)=DG(a)-pN/u,\\
+ \Pi_4&=pD\{\tfrac{223}{10000}+(x-p)\Gamma(y)+(y-p)\Gamma(x)\}-N ,
+\end{align*}
+on the regions where, respectively, both reports are at most $1/5$; one is; neither is; and $p\ge6/25$.
+
+\paragraph{The boxes}
+Let $I=[0,1]$, $A_0=[0,1/5]$, $B_0=[1/5,1]$, $S=[0,0.24]$, $T=[0.24,0.5]$, $J=[0.47,0.53]$, $V=[0.16,0.22]$. Boxes are in $(x,y,p)$ order, except the two mixed rows, which use coordinates $(s,w,p)$: they compare $5x$ with $5(1-y)/4$, set the larger equal to $s$ and the smaller to $sw$, and divide out a factor $s^3$. This resolves the corner $x=0$, $y=1$ where $d$ and $e$ vanish together. Symmetry covers transposed regions.
+\begin{center}\small
+\begin{tabular}{@{}llrr@{}}\toprule
+Polynomial & Box & Degrees & Accepted boxes\\\midrule
+$\Pi_1$ &$A_0^2\times S$ & $8,8,5$&11\\
+$\Pi_2(s/5,1-4sw/5,p)/s^3$ &$I^2\times S$ & $6,8,5$&30\\
+$\Pi_2(sw/5,1-4s/5,p)/s^3$ &$I^2\times S$ & $6,7,5$&9\\
+$\Pi_3(K_-)$ &$[0.2,0.47]\times B_0\times S$ & $7,7,4$&35\\
+$\Pi_3(K_-)$ &$[0.53,1]\times B_0\times S$ & $7,7,4$&17\\
+$\Pi_3(K_-)$ &$J^2\times[0,0.16]$ & $7,7,4$&1\\
+$\Pi_3(K_-)$ &$J^2\times[0.22,0.24]$ & $7,7,4$&1\\
+$\Pi_4$ &$I^2\times T$ & $8,8,7$&75\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The Bernstein test}
+Map each box affinely onto the unit cube and expand the polynomial in the tensor Bernstein basis of the listed degrees. In one variable of degree $n$, the monomial $w^i$ has Bernstein coefficient $\binom ji/\binom ni$ at index $j$. Bernstein basis functions are nonnegative on the cube, so if all coefficients are nonnegative the polynomial is nonnegative on the box, and the box is accepted. Otherwise the box is bisected, cycling through the three axes, using de Casteljau subdivision: for coefficient vector $(a_i)$ the left half has coefficients $2^{-j}\sum_{i\le j}\binom ji a_i$, and the right half is obtained by reversal. The process accepts $179$ boxes in total.
+
+\paragraph{The stationary point}
+On the remaining box $J^2\times V$, $\Pi_3(K)$ and its gradient vanish at $(\tfrac12,\tfrac12,p_*)$, by direct substitution. For each of $a=K_-$ and $a=K_+$, pull $\Pi_3(a)$ back to the cube, differentiate twice and expand all six Hessian entries in the Bernstein basis of degrees $(7,7,4)$. At each of the $320$ indices, the three leading principal minors of the $3\times3$ coefficient matrix are positive, for both values of $a$. The Hessian on the box is therefore a convex combination of positive definite matrices, hence positive definite. Since $\Pi_3$ is affine in $a$, the same holds at $a=K$; so the stationary point is the minimum on the box and $\Pi_3(K)\ge0$ there. This completes the proof of Lemma~\ref{lem:pointwise}.
+
+\paragraph{Implementations}
+The script \texttt{verify\_average.py} performs this computation in exact rational arithmetic. The script \texttt{second/check.py} is a separate implementation in pure integer arithmetic over $\mathbb Z[\sqrt5]$; it replaces the Hessian test by a Taylor bound at the stationary point and accepts $357$ boxes. Both scripts are in the folder \texttt{certificates/average\_prior} of the code.
+
+\section{A second, independent certificate for Conjecture 3}\label{app:avgcert2}
+
+This certificate was constructed independently of Appendix~\ref{app:avgcert}. It uses different constants, a different correction and a different subdivision. Write $\zeta(z)=z-\tfrac12$, $\varsigma(z)=z(1-z)$ and $\mathfrak h(p)=4p^2-6p+1$, which vanishes at $p_*$. Let $c_i=\E[\zeta(X_i)^2\mid Y=1]$ as in \eqref{eq:moments}.
+
+\begin{proposition}\label{prop:avg2}
+For two conditionally independent forecasters and $0<p\le1/2$: if $3/10\le p\le1/2$ then $R_P(A)\le0.0215$; if $0<p\le3/10$ then
+\[
+ R_P(A)\le K-k_p\,b_1b_2-\frac{c_1+c_2+\mathfrak h(p)^2/25}{1000},
+\]
+with $k_p$ piecewise constant as in the table below.
+\end{proposition}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Prior interval & $1000e_1$ & $1000e_2$ & $1000k_p$ & Accepted boxes\\\midrule
+$[0,0.13]$    & 51 & 19 & 68 & 19\\
+$[0.13,0.18]$ & 54 & 105 & 82 & 38\\
+$[0.18,0.22]$ & 100 & 154 & 79 & 186\\
+$[0.22,0.25]$ & 156 & 246 & 74 & 23\\
+$[0.25,0.30]$ & 185 & 501 & 71 & 19\\
+$[0.30,0.50]$ & --- & --- & --- & 35\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The majorant}
+With $\mathcal B=xy(1-p)+(1-x)(1-y)p$, $\mathcal D=\varsigma(x)+\varsigma(y)$ and $\mathcal Z=[\varsigma(x)\varsigma(y)(x+y-2p)]^2$, the regret integrand against $\mu_1\otimes\mu_2$ is $\mathcal K_p=\mathcal Z/[p(1-p)\mathcal B\mathcal D^2]$. For $p\le3/10$ put
+\begin{align*}
+ \psi(z)&=\zeta(z)^2(1-z)\{e_1z+e_2\zeta(z)^2\},\\
+ G_\ell&=xy\{\ell-[\zeta(x)^2+\zeta(y)^2+\mathfrak h(p)^2/25]/1000-k_p\zeta(x)\zeta(y)\}+x\psi(x)(p-y)+y\psi(y)(p-x).
+\end{align*}
+The certificate proves $p^2\mathcal K_p\le G_K$ pointwise; integration gives the bound exactly as in Section~\ref{sec:avgsec}. For $3/10\le p\le1/2$, with $\tau=p-\tfrac12$ and $u=\zeta(z)$,
+\[
+ 1000\,\phi_c(z)=-105u+448u^3+\tau(452-1140u^2+797u^4)+\tau^2(-1160u+2166u^3),
+\]
+and the certificate proves $\mathcal K_p\le0.0215+\phi_c(x)(p-y)+\phi_c(y)(p-x)$.
+
+\paragraph{The check}
+The constant is bracketed by $K_-=0.02254248593<K<K_+=0.02254248594$, since $(8K_\pm+11)^2$ brackets $125$. The initial cover uses the unit square times the prior interval for the central range; for $p\le3/10$ it uses, with $c_0=1/8$ and $x\le y$ by symmetry, the rectangles $[0,c_0]\times[0,\tfrac12]$, $[0,c_0]\times[\tfrac12,1-c_0]$, $[1-c_0,1]^2$, $[c_0,1-c_0]\times[c_0,1]$, and for the corner $[0,c_0]\times[1-c_0,1]$ the substitutions $(x,y)=(u,1-uv)$ and $(x,y)=(u(1-v),v)$, which resolve the common zero of $\mathcal B$ and $\mathcal D$. Bernstein expansion and bisection proceed as in Appendix~\ref{app:avgcert}, with a hard failure after $21$ successive splits; $320$ boxes are accepted. Near the sharp point the third row is split at $\tfrac12\pm\tfrac1{128}$ in $x$ and $y$ and at $0.188$, $0.194$ in $p$; on the inner box the cleared polynomial and its gradient vanish at $(\tfrac12,\tfrac12,p_*)$, and all $2016$ Hessian coefficient matrices (degrees $(11,11,6)$, both values $K_\pm$) are positive definite. \texttt{certificates/average\_prior/verify\_iid.py} performs this check, and \texttt{verify\_independent.py} repeats it on a different subdivision of $770$ boxes.
+
+\section{The average-prior rule for unequal forecasters (Proposition~\ref{prop:avghet})}\label{app:avghet}
+
+By reflection take $0<p\le1/2$; for $p\ge0.24$ the bound $0.0223$ of Lemma~\ref{lem:pointwise}(b) already suffices. With $\alpha$ as in Proposition~\ref{prop:avghet}, put
+\[
+ b_\alpha=\tfrac{1}{25}(-64\alpha^4+48\alpha^3-100\alpha^2+117\alpha+6),\quad
+ k_\alpha=\tfrac1{50}(-182\alpha^4+109\alpha^3-300\alpha^2+271\alpha-27),
+\]
+\[
+ a_\alpha=\tfrac1{1655}(-12172\alpha^4+6904\alpha^3-19900\alpha^2+18916\alpha-1962).
+\]
+When one forecaster reports $p$ and the other $0$ or $y$, the regret is $\mathcal T(p,y)=py(y-p)^2(1-y)^2/(p^2-p+y^2-y)^2$. Reducing cleared numerators modulo the quintic defining $\alpha$ shows $\mathcal T(\alpha,b_\alpha)=k_\alpha$, $\partial_p\mathcal T=\partial_y\mathcal T=0$ there, and a tangency identity linking $a_\alpha$ to the derivative of the integrand. This gives the lower bound and identifies the worst experiment ($b_\alpha\approx0.745834$).
+
+For the upper bound, with $h_p(x)=a_\alpha(x-\tfrac25)_++\tfrac12(p-0.14)_+^2\ind\{x\le\tfrac15\}$ we prove the pointwise majorant
+\[
+ p^2R\le xy\,k_\alpha+(p-x)y\,h_p(y)+(p-y)x\,h_p(x)\qquad(0<p\le0.24),
+\]
+whose integral is $k_\alpha$. The check splits each report at $0.2$ and $0.4$ and the prior at $0.14$; it uses enclosures $k_\alpha\in(0.02599235,0.02599236)$ and $a_\alpha\in(0.016405,0.016406)$, the lower endpoint of $k_\alpha$ away from the worst point, and both endpoints of $a_\alpha$ by affinity. It accepts $374$ boxes outside a core box $[0.11,0.13]\times[0.73,0.76]\times[0.11,0.13]$ around the worst point, plus $75$ boxes for the central priors. On the core, the polynomial and its gradient vanish at $(\alpha,b_\alpha,\alpha)$, and $196$ Hessian coefficient matrices at each of four endpoint pairs ($784$ in all) are positive definite. Equality analysis as in Theorem~\ref{thm:avg} identifies the worst experiments. \texttt{certificates/average\_prior/verify\_general\_average.py} performs the computation.
+
+\section{Rounding and weak dependence (Theorems~\ref{thm:round} and \ref{thm:dep})}\label{app:robust}
+
+\subsection{Proof of Theorem~\ref{thm:round}}
+Use $F(0,1)=F(1,0)=\tfrac12$ for conflicting recorded certainties.
+
+\paragraph{The worst experiments and their sensitivity}
+Consider a worst experiment for $F$ as characterised in Proposition~\ref{prop:forced}. Given the rarer outcome, the positive reports are $x$ and $1-x$. At this pair $Q=1-p_*$, $F=\tfrac12$, the pair has probability $p_*/(1-p_*)$, and each partial derivative of $F$ is $1/[8x(1-x)]$. Moving each report by at most $h/2$ increases the regret from this pair by at most $h\,C(x)+O(h^2)$, where
+\[
+ C(x)=\frac{p_*(\tfrac12-p_*)}{4(1-p_*)x(1-x)} .
+\]
+All other report pairs have zero error and lie in a smooth region. Reflection gives the same bound. $C(x)$ is largest at $x=p_*$ or $1-p_*$, which gives the unequal-forecaster coefficient; identical forecasters force $x=\tfrac12$, which gives the other.
+
+\paragraph{Upper bound}
+For a sequence of meshes choose experiments and permitted rounding within $h^2$ of the worst regret of $F$. The prior cannot tend to $0$ along a subsequence: then both reports tend to $0$ in probability, $F$ is continuous there and $\E Q=p$; similarly for $1$. The worst regret stays at least $K$, because the half-report experiment of Theorem~\ref{thm:two} survives rounding. Pass to a subsequence along which the prior and both marginal laws converge weakly; the mean and identicality constraints pass to the limit. For unperturbed reports the regret integrand against the product of the marginals is $\mathcal D_p(x,y)(F-Q)^2$ with $\mathcal D_p=xy/p+(1-x)(1-y)/(1-p)$, which is continuous (extended by zero at opposite certainties). Perturbing the reports changes $F$ in a way that changes this integrand by $O(h)$ uniformly: with $\mathfrak a=xy$, $\mathfrak b=(1-x)(1-y)$, $F$ is a smooth function of $\mathfrak a/(\mathfrak a+\mathfrak b)$, a perturbation of size $O(h)$ changes this ratio by at most $\min(1,O(h)/(\mathfrak a+\mathfrak b))$, and $\mathcal D_p=O(\mathfrak a+\mathfrak b)$. Hence the limiting experiment attains $K$ for the unperturbed rule, and is one of the worst experiments above. Near each point of its finite support, a Taylor expansion bounds the change divided by $h$ by $\mathcal D_p|F-Q|(|\partial_xF|+|\partial_yF|)+O(h)$; outside small neighbourhoods the product mass tends to zero. Shrinking the neighbourhoods gives the upper coefficient.
+
+\paragraph{Lower bound}
+Choose grid points $x_h$ and $1-x_h$ with $x_h=\lceil p_*/h\rceil h$ (unequal forecasters) or $x_h=\tfrac12$ (identical). At prior $p_*$ use the two-point construction of Proposition~\ref{prop:forced} with both positive reports raised by $s=h/2-h^2$, adjusting masses to keep the mean. Reflecting and exchanging gives a second experiment with the same recorded positive pair, the same probability and complementary oracle forecast, so every rule pays at least the regret of forecasting $\tfrac12$ there. If the forecast tracked the true reports, the contribution $p_*(1+t_*/r)(r/(r+t_*)-F)^2$ would be stationary at $r=1$; holding it at $\tfrac12$ gives derivative $2C(x_h)$ in $s$. Second derivatives are bounded on this compact region, which gives the matching lower bound. The construction is also admissible for arbitrary bounded distortions.
+
+\subsection{Proof of Theorem~\ref{thm:dep}}
+Degenerate priors give zero regret, so take $0<p<1$, and let $f$ be the rule in question. Write $Q_P$ for the oracle forecast under $P$ and $Q^\perp=q_t(r)$ for the oracle forecast under $P^\perp$. Define
+\[
+ \mathcal Z=(f-Y)^2-(Q^\perp-Y)^2,\qquad
+ \mathcal Z^\circ=\mathcal Z-\E_{P^\perp}[\mathcal Z\mid S_1,Y]-\E_{P^\perp}[\mathcal Z\mid S_2,Y]+\E_{P^\perp}[\mathcal Z\mid Y].
+\]
+Because $P$ and $P^\perp$ have the same conditional marginals, $\E_P\mathcal Z-\E_{P^\perp}\mathcal Z=\E_P\mathcal Z^\circ$. The chain rule for relative entropy and the binary inequality $D_{\mathrm{KL}}(\mathrm{Bern}(a)\|\mathrm{Bern}(b))\ge2(a-b)^2$ give $\E_P(Q_P-Q^\perp)^2\le\iota/2$. Conditioning under $P$ gives
+\begin{equation}\label{eq:shift}
+ R_P(f)=R_{P^\perp}(f)+\E_P\mathcal Z^\circ+\E_P(Q_P-Q^\perp)^2 .
+\end{equation}
+Here $|\mathcal Z^\circ|\le4$ and $\E_{P^\perp}\mathcal Z^\circ=0$. For fixed $\lambda>0$, the Donsker--Varadhan inequality gives
+\begin{equation}\label{eq:tilt}
+ \E_P\mathcal Z^\circ\le\frac{\iota+\log\E_{P^\perp}\exp(\lambda\sqrt\iota\,\mathcal Z^\circ)}{\lambda\sqrt\iota}\le\sqrt\iota\Big(\frac1\lambda+\frac\lambda2\E_{P^\perp}(\mathcal Z^\circ)^2\Big)+O_\lambda(\iota),
+\end{equation}
+with a remainder uniform in $P^\perp$. (The crude bound $R_P(F)\le K+\sqrt{2\iota}+\iota/2$ follows from Pinsker's inequality and $|\mathcal Z|\le1$.)
+
+\paragraph{Upper bound}
+Along a sequence with $R_P(f)\ge K-o(1)$ and $\iota\to0$, $R_{P^\perp}(f)\to K$. For $F$ the prior cannot tend to $0$, because the supremum of $H(r,t)$ in the proof of Theorem~\ref{thm:two} tends to zero as $t\downarrow0$; for $A$ with identical marginals, \eqref{eq:stability} excludes it; reflection excludes $1$. Passing to a subsequence with converging priors and weakly converging marginal report laws, both $R_{P^\perp}(f)$ and $\E_{P^\perp}(\mathcal Z^\circ)^2$ are continuous, since given the outcome $\mathcal Z$ depends only on the reports and is bounded and continuous except at opposite certainties, which have zero limiting probability. So the limit attains $K$. Reflect to the low prior. By Theorem~\ref{thm:two} (or Theorem~\ref{thm:avg} for $A$), $r=1$ almost surely under $Y=1$, so the reports are constants $x_i$ given $Y=1$; under $Y=0$ they equal $x_i$ with probabilities $\pi_i=t_*(1-x_i)/x_i$ and $0$ otherwise, and $\pi_1\pi_2=t_*^2$. The interaction vanishes under $Y=1$ and equals $-c_*(\ind\{X_1=x_1\}-\pi_1)(\ind\{X_2=x_2\}-\pi_2)$ under $Y=0$, so
+\[
+ \E_{P^\perp}(\mathcal Z^\circ)^2=(1-p_*)c_*^2t_*^2(1-\pi_1)(1-\pi_2)\le(1-p_*)c_*^2t_*^2(1-t_*)^2=\kappa^2/2,
+\]
+using $\pi_1+\pi_2\ge2t_*$. Taking $\lambda=2/\kappa$ in \eqref{eq:tilt} gives the upper bound.
+
+\paragraph{Lower bound}
+Start from the low-prior experiment in the lower bound of Theorem~\ref{thm:two} and its reflection. Under $Y=0$ at the low prior, subtract $\eta>0$ from each diagonal cell of the two-by-two table of report indicators and add $\eta$ to each off-diagonal cell; the marginals are unchanged, and
+\[
+ D_{\mathrm{KL}}(P\|P^\perp)=\frac{(1-p_*)\eta^2}{2t_*^2(1-t_*)^2}+O(\eta^3).
+\]
+Only the pair $(\tfrac12,\tfrac12)$ is ambiguous. With $\pi_\eta=(1-p_*)(t_*^2-\eta)$ it has probability $p_*+\pi_\eta$ and oracle forecast $p_*/(p_*+\pi_\eta)$, so by reflection every rule has average regret at least $(p_*+\pi_\eta)(\tfrac{p_*}{p_*+\pi_\eta}-\tfrac12)^2=K+(1-p_*)c_*\eta+O(\eta^2)$. Inverting the divergence gives the matching lower bound. The perturbed table is symmetric, so the bound holds even for identical conditional signal laws.
+
+\section{Many forecasters (proof of Theorem~\ref{thm:many})}\label{app:many}
+
+\paragraph{Plan}
+The lower bound (b) comes from a Gaussian mixture in which the prior acts like one more signal; (a)'s upper half and (c) follow from it. The matching guarantee (e) needs two steps: Lemma~\ref{lem:weak} shows that any experiment on which the rule \eqref{eq:crowd} does badly has weak, spread-out evidence, and Lemma~\ref{lem:approx} shows that for such experiments the oracle's risk is close to the Gaussian benchmark. Finally the constant in $M_n$ is evaluated. Throughout, $[s]_a=\max(-a,\min(s,a))$.
+
+\subsection*{A mixture that conceals the prior}
+Start with a fair $W$. Given $W$, draw $\Theta\sim N(2vW,4v)$. Conditional on $(\Theta,W)$, generate independent log odds
+\[
+ L_i=\Theta+2vW+2\sqrt v\,N_i,\qquad X_i=(1+\exp(-L_i))^{-1},
+\]
+where the $N_i$ are independent standard normals independent of $(\Theta,W)$. Each fixed $\Theta=\theta$ defines one admissible experiment. The log likelihood ratio of the two laws of $\Theta$ is $\theta$, so the prior log odds in that experiment are $\theta$. Each signal adds $L_i-\theta$ to these odds on the logarithmic scale. Thus each expert truthfully reports $X_i$ and the oracle uses log odds $\sum_i L_i-(n-1)\theta$. Given $W$, these oracle log odds have mean $2(n+1)vW$ and variance $4(n+1)v$ under the mixture.
+
+An observer who sees only the reports can invert them to recover the $L_i$. Given $W$, their vector has mean $4vW\mathbf 1$ and covariance $4v(I+\mathbf 1\mathbf 1^\top)$. Hence the mixture observer's optimal log odds are $2\sum_i L_i/(n+1)$, with conditional mean $2uW$ and variance $4u$ for $u=4nv/(n+1)$. Taking the difference of the two risks gives \eqref{eq:finite}. As usual, we average regrets over possible experiments. The fixed-experiment oracle knows $\theta$ and the rule must be common to all $\theta$.
+
+\paragraph{Finite reports}
+For fixed $n,v,\theta$ let $\mu_\theta$ be an expert's marginal report law, with mean $p_\theta=(1+e^{-\theta})^{-1}$. Randomly round $x$ between its two neighbouring points on a common grid of mesh at most $h$, preserving its conditional mean. Denote the kernel by $\mathsf k_h(x,dz)$ and the rounded marginal by $\nu_\theta$. In state 1 use the exact calibrated law $z\,\nu_\theta(dz)/p_\theta$, and in state 0 use $(1-z)\nu_\theta(dz)/(1-p_\theta)$, independently across experts. Compare this to simply rounding each old report. In state 1 the difference of the two one-coordinate laws is
+\[
+ p_\theta^{-1}\int(z-x)\mathsf k_h(x,dz)\,\mu_\theta(dx).
+\]
+Its total variation distance multiplied by $p_\theta$ is at most $h$. The analogous bound holds in state 0. By telescoping products, the joint distance including $\theta,W$ is at most $2nh$. Simple rounding cannot lower the mixture observer's Bayes risk. The rounded oracle can apply the original posterior formula to the rounded values and $\theta$, with arbitrary conventions at conflicts. Its risk converges to the original oracle risk by bounded convergence, since the original reports are interior. The transfer of both bounded losses costs at most $4nh$. Let $h\downarrow0$. This proves \eqref{eq:finite} under the finite restriction without any continuity assumption on the competing rule.
+
+\paragraph{A lattice version of the mixture}
+Appendix~\ref{app:logodds} uses a second discretisation, which we record here. In an equivalent parametrisation of the mixture, draw a fair $Y$ and then, given $Y$, independent coordinates $U,D_1,\ldots,D_n$ that are normal with mean $(2Y-1)v/2$ and variance $v$; each coordinate's log-likelihood ratio equals its value, $U$ is the prior log-odds and $U+D_i$ is forecaster $i$'s report log-odds. For fixed $n$ and $v$ replace each coordinate by a variable on the lattice $\epsilon\mathbb Z\cap[-M,M]$ with masses proportional to $\exp(-z^2/(2v)\pm z/2)$; symmetry keeps the log-likelihood ratio equal to the value. Spread each lattice atom uniformly over its cell, separately for the full and for the reported observations. The cell densities are Riemann sums that converge almost everywhere, as $\epsilon\downarrow0$, to the corresponding densities with truncated normals; both limits integrate to one, so the convergence is in $L^1$, and $M\to\infty$ removes the truncation. Bayes risks change by at most the $L^1$ errors because the loss is bounded. No continuity of the competing rule is assumed.
+
+\paragraph{The upper half of (a)}
+Fourier inversion (see Part (c) below) shows that $-\Bg'$ is positive and decreasing, so $\Bg$ is convex with $\Bg'(0)=-1/4$, and $\Bg(w)\ge\tfrac14-\tfrac w4$. Let $u_n$ minimise $u+n\Bg(u)$; it exists by continuity and coercivity, and $u_n=O(\log n)$ by testing $u=2\log n$. Taking $v=u_n/(n+1)$ in \eqref{eq:finite},
+\[
+ n\Delta_n^{\mathcal C}\le n\Big[\tfrac14-\Bg\big(\tfrac{4n u_n}{(n+1)^2}\big)\Big]+n\Bg(u_n)\le\frac{n^2u_n}{(n+1)^2}+n\Bg(u_n)\le M_n
+\]
+for every $n\ge2$.
+
+\paragraph{Part (c): three or more forecasters}
+Write $\Bg_1(t)=\Bg(2t)$ and $\mathcal F=-\Bg_1'$. The Fourier transform of $\sech$ gives $\Bg_1(t)=\tfrac14\int_0^\infty e^{-t(1+w^2)}\sech(\pi w/2)\dd w$, so $\mathcal F$ is positive, decreasing and convex. Euler's product $(1+w^2)\sech(\pi w/2)=\prod_{j\ge1}(1+w^2/(2j+1)^2)^{-1}\ge\exp[-(\pi^2/8-1)w^2]$ gives $\mathcal F(t)\ge e^{-t}\sqrt\pi/(8\sqrt{t+\pi^2/8-1})$. In \eqref{eq:finite} take $(n+1)v=10/7$; since $4n/(n+1)^2\le3/4$ for $n\ge3$ and $\Bg$ decreases,
+\[
+ R_n^{\iid}\ge\Bg_1(15/28)-\Bg_1(5/7)=\int_{15/28}^{5/7}\mathcal F\ge\tfrac{5}{28}\mathcal F(5/8)>0.0227>K,
+\]
+the middle step by convexity of $\mathcal F$, and the last using $3.14<\pi<22/7$ and $e^{-5/8}>8/15$. This does not show that $R_n$ increases with $n$ beyond $n=3$.
+
+\subsection*{Two moments force weak signals in the worst case}
+Write $Z_i=2X_i-1$, $d=\E W$, $\bar Z=n^{-1}\sum_i Z_i$ and $[s]_a=\max(-a,\min(s,a))$. Put
+\[
+ \ell=1+\tfrac1{10}\log n,\qquad \rho=\ell^4/\sqrt n,\qquad
+ \beta=\ell^3,\qquad \eta=\ell^{3/2},\qquad \alpha=2-\rho.
+\]
+Then $0<\rho\le1$ by logarithmic differentiation. Use the rule
+\begin{equation}\label{eq:crowdA}
+ H=\left[\sum_i Z_i^3-n\bar Z^3\right]_\eta,\qquad
+ g=\alpha\bar Z+\frac{\beta}{n}H,\qquad
+ f_n=\frac{1+[g]_1}{2}.
+\end{equation}
+The linear term rewards agreement. The correction responds to extreme reports, while the subtraction makes it vanish on unanimous forecasts. It uses the mean of the cubes minus the cube of the mean. This is distinct from a third central sample moment. For this rule the revealing-report override is optional. We analyse the version without it.
+
+Put
+\[
+ S=\sum_i\E Z_i^2,\quad V=\sum_i\Var Z_i=S-nd^2,\quad T=\sum_i\E(Z_i-d)^4,\quad
+ B=\E_P[(Y-Q)^2].
+\]
+The untruncated gain in squared loss over the constant forecast is $G=(2\E Wg-\E g^2)/4$. Clipping can only increase the gain, so
+\begin{equation}\label{eq:gainA}
+ n(1/4-R_P(f_n))\ \ge\ n(G+B).
+\end{equation}
+It suffices to consider experiments with left side at most $4\log n$ for large $n$, since $M_n\le 2\log n+1/4$. Degenerate priors give a correct forecast and can be excluded. Write $e_n=\ell^5/\sqrt n$.
+
+\begin{lemma}\label{lem:weak}
+Uniformly over these experiments,
+\[
+ d^2=O(n^{-1/2}\ell^{-3}),\qquad V=O(\ell),\quad T=O(\ell^{-2}),\quad
+ nB=O(\ell),\qquad nG\ge V+\beta T/6-O(e_n).
+\]
+\end{lemma}
+\begin{proof}
+Calibration gives $\E WZ_i=\E Z_i^2$. Jensen gives $\E\bar Z^2\le S/n$. First use only $|H|\le \eta$ in the expansion
+\[
+ 4nG=2\alpha S-\alpha^2 n\E\bar Z^2
+       +2\beta \E WH-2\alpha\beta\E \bar Z H-\beta^2\E H^2/n.
+\]
+This gives $4nG\ge\alpha\rho S-O(\beta \eta)$, so $S=O(\sqrt n\,\ell^{1/2})$ and $d=o(1)$. For $v_i=\Var Z_i$ the conditional mean given $W$ is $d+v_i(W-d)/(1-d^2)$. Conditional independence yields
+\begin{equation}\label{eq:varbar}
+ \E\bar Z^2=d^2+\frac{D}{n^2},\qquad
+ D=V+\frac{V^2-\sum_i v_i^2}{1-d^2}.
+\end{equation}
+The first two terms of the gain expansion thus equal $2\alpha V+\alpha\rho nd^2-\alpha^2 D/n$. Since $D/n=O((S+S^2)/n)=O(\ell)$, we get $V=O(\ell^{9/2})$ and now $D=O(\ell^9)$.
+
+Define $H_d$ by replacing $\bar Z^3$ in $H$ by $d^3$. Clipping is Lipschitz, so expanding the cube and using $|\bar Z-d|\le2$ gives
+\begin{equation}\label{eq:recentre}
+ \E|H-H_d|\le 3d^2\sqrt D+5D/n.
+\end{equation}
+Even with the preliminary bounds the right side times $\beta$ tends to zero. For any bounded increasing function $u$, the difference between its expectations at $Z_i$ under states one and zero is $2\operatorname{Cov}(Z_i,u(Z_i))/(1-d^2)\ge0$. Conditional independence and coordinatewise monotonicity of $H_d$ thus imply $\E WH_d\ge d\E H_d\ge-|d|\eta$.
+Using these estimates with the preliminary bounds gives
+\[
+ 4nG\ge 2\alpha V+\alpha\rho nd^2-O(D/n+\beta \eta\sqrt{S/n}+\beta^2\eta^2/n)-o(1).
+\]
+All the errors tend to zero. By \eqref{eq:gainA} we obtain $V=O(\ell)$, $nB=O(\ell)$ and $d^2=O(n^{-1/2}\ell^{-3})$. Hence $D=O(\ell^2)$.
+
+We can now retain the positive contribution of the cubes. Set $\Xi=\sum_i(Z_i-d)^2$. In each state the summands are independent, lie in $[0,4]$ and have total conditional mean at most $3V$ for large $n$. Applying $e^x\le1+(e-1)x$ to the summands divided by four gives
+\[
+ \PP(\Xi>\ell^{5/4})\le\exp\{-\ell^{5/4}/4+3(e-1)V/4\}.
+\]
+This decays faster than any inverse power of $n$. Outside that event
+\[
+ \left|\sum_i Z_i^3-nd^3\right|\le(2+3|d|)\Xi+3d^2\sqrt{n\Xi}<\eta
+\]
+eventually. Since the unclipped sum has magnitude at most $2n$, calibration and Cauchy--Schwarz give
+\begin{align*}
+ \E WH_d
+ &=\sum_i\E Z_i^4-nd^4+o(n^{-2})\\
+ &\ge T-4|d|\sqrt{VT}+6d^2 V+o(n^{-2})\ge T/3+o(n^{-2}).
+\end{align*}
+The replacement cost in \eqref{eq:recentre} times $\beta$ is now $O(e_n)$. The mixed term is bounded by $O(\beta \eta\sqrt{S/n})$. By the quadratic inequality it costs at most $\rho S/2+O(\beta^2\eta^2/(\rho n))=\rho S/2+O(e_n)$. Absorb the part $\rho nd^2/2$ into the positive prior term and use $\rho V=O(e_n)$. Substitution gives the lower bound on $nG$, which also implies $\beta T=O(\ell)$.
+\end{proof}
+
+\subsection*{A Gaussian approximation with a fourth-moment error}
+\begin{lemma}\label{lem:approx}
+Under the conditions of Lemma~\ref{lem:weak}, uniformly,
+\[
+ |nB-n\mathcal B(V)|=O\big(\ell^{5/2}(T+d^2)\big).
+\]
+\end{lemma}
+\begin{proof}
+Write $\mu_i$ for the unconditional law of $Z_i$. For the comparison put equal weights on its two conditional laws, and use the following variable and measure.
+\[
+ x_i=\frac{Z_i-d}{1-dZ_i},\qquad d\widetilde\mu_i=\frac{1-dZ_i}{1-d^2}\,d\mu_i .
+\]
+The state densities relative to this measure are $1\pm x_i$, so $\widetilde{\E} x_i=0$. Let $s_i=\widetilde{\E}x_i^2$, $S'=\sum_i s_i$, $T'=\sum_i\widetilde{\E}x_i^4$. Then $T'=O(T)$ and
+\[
+ S'=\frac{V}{(1-d^2)^2}+
+ \frac{d}{(1-d^2)^2}\sum_i\E\frac{(Z_i-d)^3}{1-dZ_i}
+ =V+O(d^2 V+T).
+\]
+Indeed the last sum is $O(\sqrt{VT})$.
+
+Put $a_i=\widetilde{\E}\sqrt{1-x_i^2}$ and weight $\widetilde\mu_i$ by $\sqrt{1-x_i^2}/a_i$ to obtain $\nu_i$. The $a_i$ tend uniformly to one since $\max s_i\le\sqrt{T'}$. Under $\nu=\bigotimes_i\nu_i$ write
+\[
+ U=\atanh d+\sum_i\atanh x_i,\qquad A=\sqrt{1-d^2}\prod_i a_i .
+\]
+The two state-weighted densities have geometric mean $A\,d\nu/2$ and ratio $e^{2U}$ on their common support. Integrating the posterior variance gives
+\begin{equation}\label{eq:exactB}
+ B=\frac A4 \E_\nu\sech U .
+\end{equation}
+Revealing reports contribute zero. With $D_3=\sum_i\widetilde{\E}|x_i|^3\le\sqrt{S'T'}$, direct expansions yield
+\begin{align*}
+ \log A&=-V/2+O(T+d^2(1+V)),\\
+ \E_\nu U&=O(|d|+D_3),\qquad \Var_\nu U=V+O(T+d^2V).
+\end{align*}
+To check the remainders, $\sqrt{1-x^2}=1-x^2/2+O(x^4)$. Multiplying $\atanh x$ and $(\atanh x)^2$ by this square root gives $x+O(|x|^3)$ and $x^2+O(x^4)$. These estimates hold up to the endpoints by continuity. The weighted absolute third and fourth powers are $O(|x|^3)$ and $O(x^4)$. The squared means of the tilted log terms sum to $O(T')$ by Cauchy--Schwarz, and $\sum_i s_i^2\le T'$. This controls the divisions by $a_i$. The sums of the third and fourth absolute moments of the centred log terms are $O(D_3)$ and $O(T')$.
+
+For accuracy it helps that $u\mapsto\sech u$ is even. Replace the independent centred terms in $U-\E_\nu U$ one at a time by centred normals with the same variances. The Taylor terms of orders one and two cancel in expectation. All derivatives used below are bounded. The fourth-order remainders sum to $O(T')$, since the corresponding normal moments are at most a constant times the original absolute moments. The cubic term at each step is bounded by a constant times that summand's third absolute moment times the absolute expectation of $\sech'''$ at the remaining mixed sum with the mean restored. This expectation is $O(D_3+|\E_\nu U|)$ uniformly. Indeed, apply the same replacements through order two to $\sech'''$ on the remaining sum, at cost $O(D_3)$ by its bounded third derivative. Removing the mean costs $O(|\E_\nu U|)$ and the centred Gaussian expectation vanishes by oddness. Thus all cubic terms together cost $O(D_3^2+d^2)$. For the final normal expectation, removing the mean costs only $O((\E_\nu U)^2)$ by evenness. Adjusting the variance costs $O(T+d^2V)$ by adding independent normal noise to the smaller variance and using a bounded second derivative. Consequently
+\[
+ \E_\nu\sech U=\E\sech(\sqrt V N)+O((1+V)(T+d^2)).
+\]
+The leading expectation is at least $c/\sqrt{1+V}$ for an absolute $c>0$, by restricting to $|\sqrt V N|\le1$. Hence $B/\mathcal B(V)=1+O(\ell^{3/2}(T+d^2))=1+o(1)$. Use $nB=O(\ell)$ to conclude.
+\end{proof}
+
+In \eqref{eq:gainA} the term $\beta T/6$ absorbs the error proportional to $\ell^{5/2}T$ for all sufficiently large $n$. The remaining error is $O(e_n)$. We have proved uniformly
+\[
+ n(1/4-R_P(f_n))\ge V+n\mathcal B(V)-O(e_n)\ge M_n-O(e_n).
+\]
+This is the other side of \eqref{eq:manyexp}.
+
+\subsection*{Evaluation of the constant}
+By the change of variable $z=\sqrt u\,N$ in the integral,
+\[
+ \mathcal B(u)=\frac{e^{-u/2}}{4\sqrt{2\pi u}}
+  \int_{\mathbb R}e^{-z^2/(2u)}\sech z\,dz
+ = C u^{-1/2}e^{-u/2}(1+O(u^{-1})),\qquad C=\frac{\sqrt{\pi/2}}{4}.
+\]
+Here $\int\sech z\,dz$ over the line equals $\pi$, and every polynomial moment is finite. Differentiating under the integral gives
+$-\mathcal B'(u)/\mathcal B(u)=1/2+1/(2u)+O(u^{-2})$.
+Any minimiser tends to infinity because $\mathcal B$ stays positive on compact intervals and $M_n=O(\log n)$. Stationarity gives $n\mathcal B(u_n)=2+O(1/u_n)$. Taking logs gives
+\[
+ u_n+\log u_n=2\log n+2\log(C/2)+O(1/u_n).
+\]
+First $u_n\sim2\log n$, then
+$u_n=2\log n-\log\log n+\log(\pi/256)+o(1)$. Adding the residual risk gives \eqref{eq:manyexp}, completing the proof of Theorem~\ref{thm:many}.
+
+\section{Keeping only the sum of log-odds (Theorems~\ref{thm:logodds}, \ref{thm:repeat}, Lemma~\ref{lem:jeffreys})}\label{app:logodds}
+
+\paragraph{Plan and local notation}
+For Theorem~\ref{thm:logodds} the lower bound hides one informative forecaster behind a Gaussian prior; the upper bound analyses the stated rule directly. Lemma~\ref{lem:jeffreys} is then proved and used, through a truncation argument, in the proof of Theorem~\ref{thm:repeat}. In this appendix $\bar\lambda$ is the mean report log-odds, $\mathcal A(z)=\clip_{[-1/4,1/4]}(c\tanh(z/2))$ with $c=1-L^{-2}$ and $L=\log n$, and $\Bg_1(t)=\Bg(2t)$ is the Gaussian Bayes risk of Section~\ref{sec:many} in the scaling used here: $\Bg_1(t)$ is the risk when a fair outcome generates a Gaussian log-likelihood ratio of conditional variance $8t$. The minimiser $t_0$ of $2t/n+\Bg_1(t)$ equals $u_n/2$. The forecast in Theorem~\ref{thm:logodds} is $1/2+\mathcal A(\bar\lambda)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:logodds}]
+\emph{An experiment that hides an informative report.}
+Set $a=\log(2n)$ and $v=2a/n$. As before, take a fair state and draw $U$ conditionally normal with mean $(2Y-1)v/2$ and variance $v$. For each fixed prior logit $U$, give $n-1$ experts no information. Give the remaining expert a binary signal whose log likelihood ratio $D$ is $(2Y-1)a$ with probability $(1+e^{-a})^{-1}$ and its negative otherwise, independently of $U$ given $Y$. The oracle can simply guess the sign, so its risk is at most $e^{-a}$.
+
+The mean report logit is $\bar\lambda=U+D/n$. Give the observer of $\bar\lambda$ the extra information of whether the signal pointed in the correct direction. This indicator is independent of $Y$. Conditional on it the means of $\bar\lambda$ in the two states are $\pm v$ if correct and both zero otherwise, with variance $v$. Even in the more informative case the risk is $\Bg_1(v/2)\ge 1/4-v/4$. Subtracting the oracle risk gives $R_n^{\mathrm{lo}}\ge 1/4-(a+1)/(2n)$. For finite experiments use the same symmetric lattice approximation for $U$ with $a/n$ an integer multiple of the mesh. Then the shifted densities lie on the same lattice and their Bayes risks converge as before.
+
+\emph{A matching decision from the summary.}
+Write $L=\log n$, $c=1-L^{-2}$ for sufficiently large $n$, and $\mathcal A(z)=\clip_{[-1/4,1/4]}(c\tanh(z/2))$. Use the forecast $1/2+\mathcal A(\bar\lambda)$. We can take $p$ interior since a degenerate prior gives regret $1/16$. Put
+\[
+ u=\logit(p),\  l=\logit(q),\  q=Q,\  r_q=2q-1,\ 
+ b=2p-1,\ d=\mathcal A(u),\quad \bar\lambda=u+(l-u)/n .
+\]
+The deficit $1/4-R(f)$ equals
+\begin{align*}
+ d(b-d)+\E J(q),\qquad
+ J(q)&=q(1-q)+(\mathcal A(\bar\lambda)-d)(r_q-\mathcal A(\bar\lambda)-d)\\
+ &=\tfrac14-(r_q/2-\mathcal A(\bar\lambda))^2-d(r_q-d).
+\end{align*}
+Both terms are nonnegative. Indeed $d$ has the sign of $b$ with $|d|\le c|b|$. For $J$, use concavity in $\mathcal A(\bar\lambda)$, which lies between $d$ and $\mathcal A(l)$. At $d$ the value is $q(1-q)$. At $\mathcal A(l)$, $|r_q/2-\mathcal A(l)|\le1/4$ by the definition of the clip, and $d(r_q-d)\le3/16$.
+
+We need only consider experiments with deficit at most $2L/n$. Since $|d|\ge |b|/4$ for large $n$, we have $|u|=O(\sqrt{L^3/n})$. We now bound $J(q)$ uniformly. If $|l|\le 3L/4$, the correction $\mathcal A(\bar\lambda)-d$ is $O(L/n)$, while $q(1-q)\ge n^{-3/4}/4$. If $3L/4\le |l|\le 2L$, Taylor expansion in this central range of $\bar\lambda$ gives
+\[
+ \mathcal A(\bar\lambda)-d=l/(2n)+o(1/n),\qquad
+ J(q)=e^{-|l|}+|l|/(2n)+o(1/n).
+\]
+Indeed the slope error is $O(L^{-2}+L^3/n)$, $r_q=\operatorname{sign}(l)+O(n^{-3/4})$, and the error in replacing $q(1-q)$ by $e^{-|l|}$ is $O(n^{-3/2})$. For $|l|>2L$, keep $q$ fixed and replace $l$ in $\bar\lambda$ alone by $\operatorname{sign}(l)2L$. This can only decrease $J$ since $r_q/2$ is beyond the clipping interval in that direction. The correction term alone is then $L/n+o(1/n)$. All estimates include the limits $q=0,1$. The minimum of $e^{-z}+z/(2n)$ for $z\ge0$ is $(a+1)/(2n)$. This proves the matching bound.
+\end{proof}
+
+\subsection*{Proof of Lemma~\ref{lem:jeffreys} and its use for repeated experiments}
+\begin{proof}[Proof of Lemma~\ref{lem:jeffreys}]
+Under the density $(f_0+f_1)/2$ let $X=(f_1-f_0)/(f_1+f_0)$. For $c=2s-1$ put
+\[
+ g(x)=x\atanh x,\qquad
+ \Phi_c(x)=\sqrt{1-x^2}\,\exp(c\atanh x).
+\]
+Then $\E X=0$, $\E g(X)=j/4$ and $\E \Phi_c(X)=\chi(s)$. We claim that the minimum at fixed $\E g(X)$, allowing $c$ to vary, occurs for two opposite values of equal probability.
+
+First reduce to centred laws on two points. For $0\le x<1$ the function $\phi$ defined by $\phi(g(x))=\Phi_0(x)$ is convex. Indeed, $\Phi_0''/g''=-\sqrt{1-x^2}/2$ increases, so $\Phi_0'/g'$ increases by integration from zero. Every centred law is a mixture of centred two-point laws and its atom at zero. To see this, couple its positive and reflected negative parts after weighting each by the magnitude of $X$. For a coupled mass at $(x,y)$, put masses in the proportions $1/x,1/y$ at $x,-y$ respectively, undoing the weighting. Once we show that every centred two-point law satisfies $\E\Phi_c(X)\ge\phi(\E g(X))$, Jensen's inequality for the convex $\phi$ extends the inequality to mixtures of such laws, hence to every centred law; so it suffices to treat two-point laws.
+
+Write the two points as $\tanh a,-\tanh b$ with $a\ge b>0$, exchanging states if needed. Then
+\[
+ \E g(X)=\frac{a+b}{\coth a+\coth b},\qquad
+ \E \Phi_c(X)=\frac{\sinh b\,e^{ca}+\sinh a\,e^{-cb}}{\sinh(a+b)}.
+\]
+At fixed positive $\E g$, escape to $a=\infty$ forces $b\to0$ and the mass at $-\tanh b$ tends to one, giving limit inferior at least one uniformly in $|c|\le1$. At $c=\pm1$ the objective is one. The symmetric choice $a=b$, $c=0$ gives a value below one. Thus any better minimum would have $a>b>0$ and $|c|<1$.
+
+At such a minimum $\Phi_c+\beta g$ must have a common tangent at the two points for some $\beta$. Indeed, apply Lagrange multipliers to the two locations and their mixing weight with constraints on $\E X$ and $\E g$. The gradients are independent since $g'$ is strictly increasing. The location equations give a common slope and the weight equation gives a common intercept. Hence the integrals of the second derivative and of $x$ times that derivative between the two points vanish. Since
+\[
+ (1-x^2)^2 \Phi_c''(x)=-(1-c^2)\Phi_c(x),\qquad (1-x^2)^2 g''(x)=2,
+\]
+the change of variable $r=\atanh x$ implies that $\tanh r$ has the same mean on $[-b,a]$ under weights $e^{cr}\cosh r$ and $\cosh^2r$.
+
+Set $t=(a+b)/2$, $d=(a-b)/2$, $H(v)=\log(\sinh v/v)$ with $H(0)=0$ and $D(v)=[H(t+v)-H(t-v)]/2$. Differentiation in $c$ gives $ct=D(d)$. Taking the inverse hyperbolic tangent of the two means and subtracting $d$ gives
+\[
+ D(D(d))=\atanh\big(\tanh d\,\tanh D(t)\big).
+\]
+Indeed for the two means $M$ the ratios $(1+M)/(1-M)$ are respectively
+\[
+ \frac{\int_{-b}^a e^{(c+1)r}\dd r}{\int_{-b}^a e^{(c-1)r}\dd r}
+ =e^{2d+2D(ct)}\quad\text{and}\quad
+ \frac{1+e^{2d+H(2t)}}{1+e^{-2d+H(2t)}}.
+\]
+
+This equality is impossible. For $0<v\le t$ the ratio $\tanh D(v)/\tanh v$ is increasing. Using $\sinh z/z=\int_0^1\cosh(zu)\dd u$, it is the mean of $\tanh(tu)\tanh(vu)/\tanh v$ under weights $\cosh(tu)\cosh(vu)$ on $[0,1]$. The integrand increases in $u$ and $v$ (use the decrease of $z/\sinh z$), and the ratio of weights for larger versus smaller $v$ increases in $u$. Also $\tanh D(t)<\tanh^2t$ since $\sinh(2t)/(2t)<\cosh(2t)$. Thus $0<D(d)<d$ and
+\[
+ \tanh D(D(d))\le \left(\frac{\tanh D(t)}{\tanh t}\right)^2\tanh d
+ <\tanh D(t)\tanh d .
+\]
+This proves the claim. The symmetric minimum is $\sech w$ and the case $j=0$ is immediate. Finally $\Psi'(j)=1/[4(1+2w/\sinh(2w))]$ increases, and expansion at zero gives the stated coefficients.
+\end{proof}
+
+\paragraph{Quantum testing}
+The bound on $\sup_{0<s<1}-\log\operatorname{Tr}(\rho^s\sigma^{1-s})$ holds for finite-dimensional density matrices with finite $j=\operatorname{Tr}[(\rho-\sigma)(\log\rho-\log\sigma)]$. Work on their common support. With eigenpairs $(p_i,u_i)$ and $(q_l,v_l)$ respectively, take the two classical laws $p_i|\langle u_i,v_l\rangle|^2$ and $q_l|\langle u_i,v_l\rangle|^2$ on index pairs as in \cite{ns}. Expanding the traces shows that both $\chi(s)$ and $j$ coincide with their classical counterparts. Commuting two-dimensional states attain equality.
+
+\paragraph{Truncation and repetition}
+Replace the log ratio in $j$ by its truncation to $[-B_*,B_*]$, allowing singular parts, and call the result $j_*$. For $\epsilon=e^{-B_*}<1/2$ mix each density with the other in proportion $\epsilon$. The new absolute log ratio is at most the smaller of $B_*$ and the original absolute log ratio, and the density difference contracts. Thus the new divergence is at most $j_*$. The affinity changes by at most $4\epsilon^\alpha$ on $[\alpha,1-\alpha]$ by $|x^s-y^s|\le |x-y|^s$ and H\"older's inequality. Consequently for $n$ experiments with bounded $j_{*i}$, total $m=\sum_i j_{*i}$, and each experiment repeated at least $k$ times,
+\[
+ \log\prod_i \chi_i(s)\ge-\sum_i\Psi(j_{*i})-o(1)
+ \ge -k\Psi(m/k)-o(1)
+\]
+uniformly on that interval for fixed $0<\alpha<1/2$ as $ne^{-\alpha B_*}\to0$. Here $j_{*i}\le m/k$ and $\Psi(x)/x$ increases by convexity.
+
+
+\subsection*{Proof of Theorem~\ref{thm:repeat}}
+This is the most condensed argument in the paper.
+\begin{proof}[Proof of Theorem~\ref{thm:repeat}]
+We first bound how much information the signals can carry when the compressed rule has high regret. Then we obtain a sharp lower bound on oracle risk for that amount of information. At the threshold, a group with binary signals gives a sharper converse than the Gaussian mixture.
+
+\paragraph{Truncating the private evidence}
+Retain $u,b,d,\mathcal A$ from the proof of Theorem~\ref{thm:logodds}. Write $\mathcal D=1/4-R(f)$ for this rule and $M=\E Q(1-Q)$. It is enough to study sequences with $\mathcal D\le4L/n$. As before $|u|=O(\sqrt{L^3/n})$. Let $f_{1i},f_{0i}$ denote the two conditional signal densities with respect to their sum measure. Suppress the index when unambiguous. Put $z=\log(f_1/f_0)$, allowing infinite values, $B_*=L^3$, $z'=\clip_{[-B_*,B_*]}z$, and
+\[
+ \dd J_i=|z'|\,|f_1-f_0|\,\dd\mu_i,\quad
+ j_i=\int\dd J_i,\quad m=\sum_i j_i,\quad T=\sum_i z_i'.
+\]
+Here $\mu_i$ is the dominating measure just specified. In state $y$ let $m_y=(2y-1)\E_y T$. Then $m_1+m_0=m$, and both are nonnegative by $z'\ge1-e^{-z}$ under state 1 and the reversed inequality with the states exchanged. Also $\Var_y T\le C B_*m$ by independence and $(z')^2\le C B_* |z'|\,|1-e^{-z}|$ in state 1 and its counterpart in state 0. These scalar bounds follow by splitting at $|z|=1$.
+
+For $R=2Y-1$ set $H_R(t)=(\mathcal A(u+t)-d)(R-\mathcal A(u+t)-d)$. This is uniformly Lipschitz and monotone in the direction $R$ since $|A|\le1/4$. The true mean logit is $u+\sum_i z_i/n$. Truncating a large increment in the correct direction decreases the gain, while a wrong-direction truncation has probability at most $ne^{-B_*}$. Expanding the squared loss thus gives
+\[
+ \mathcal D\ge M+d(b-d)+\E H_R(T/n)-O(ne^{-B_*}).
+\]
+For $x\ge0$, $H_R(Rx)\ge c_0\min(x,1)$ for an absolute $c_0>0$ and large $n$, by the slope near zero and monotonicity. Replacing $T$ by its conditional mean costs at most $C\sqrt{B_*m}/n$. Both state probabilities exceed $1/3$ and one $m_y\ge m/2$. Thus
+\[
+ \mathcal D\ge c_1\min(m/n,1)-C\sqrt{B_*m}/n-O(ne^{-B_*}).
+\]
+Since $m\le 2nB_*$, this first rules out $m\ge n$ and then yields $m=O(B_*)$. Now $H_R(t)=\mathcal A'(u)(R-2d)t+O(t^2)$ uniformly, using smoothness near zero and boundedness outside. We have $\E T^2=O(B_*^2)$ and $\E RT=m/2+O(|u|m)$. Consequently
+\[
+ \mathcal D\ge M+\left(\tfrac14+O(L^{-2}+|u|)\right)m/n-O(B_*^2/n^2+ne^{-B_*}).
+\]
+It follows that $m=O(L)$ and hence
+\begin{equation}\label{eq:diffgain}
+ \mathcal D\ge M+m/(4n)-o(1/n).
+\end{equation}
+So far no repetition was needed. We give matching bounds for each range. The following construction will be used for all three converses.
+
+\paragraph{Hiding the informative group}
+When $k\le n/2$, give $k$ experts binary signals with private log likelihoods $x,-y$ for $x,y>0$ and let the other experts observe nothing informative. Take the probability of the positive sign in state 0 to be $(1-e^{-y})/(e^x-e^{-y})$, and in state 1 multiply it by $e^x$. Write $\delta$ for the difference of these probabilities and $m=k(x+y)\delta$ for the total untruncated divergence. All choices below have $x,y<B_*$. As in Appendix~\ref{app:many}, take a fair state and an independent conditional draw of a Gaussian common prior logit $U$ with means $\pm v/2$ and variance $v=m/n$. Each fixed $U$ defines an admissible experiment.
+
+Generate each sign from its own independent uniform random number by thresholding at its state-dependent probability. Reveal these uniforms to the observer of the mean logit $\bar\lambda$. Let $S_1,S_0$ be the sums of private log likelihoods for those uniforms in the two states. Each difference is $x+y$ with probability $\delta$ and zero otherwise. Hence $\E(S_1-S_0)=m$ and $\Var(S_1-S_0)=m(x+y)(1-\delta)$. Given the uniforms the two Gaussian laws for $\bar\lambda$ have variance $v$ and mean difference $\Delta=v+(S_1-S_0)/n$. Even with the extra information the risk is at least
+\[
+ \E \Bg_1(\Delta^2/(8v))\ge 1/4-\E\Delta^2/(16v)
+ =1/4-\frac{m}{4n}-\frac{(x+y)(1-\delta)}{16n}.
+\]
+The oracle can ignore $U$, so we may use its risk from the private signals alone as an upper bound. To approximate the mixture by a finite one, use the grid of Appendix~\ref{app:many} for $U$ with $(x+y)/n$ a multiple of the mesh. Conditional on the uniforms both shifted laws then lie on one translated grid, and the same cell argument gives convergence.
+
+\paragraph{Small groups, $k=o(L)$}
+In a group of $g\ge k$ repetitions write $a=\E_1 z'$, $b=-\E_0 z'$ for the nonnegative directional contributions. Split its indices between two blocks so the first contributes at most $C_g g(a+b)$ to the sum of $a$'s and the second at most that much to the sum of $b$'s. If $b=0$ use first count zero. Otherwise choose the first count from $\{j-1,j\}$ with $j=\lceil gb/(a+b)\rceil$. The best maximum is bounded by
+\[
+ \min(ja,(g+1-j)b)\le j(g+1-j)(a+b)/(g+1).
+\]
+Since $C_g$ is nonincreasing by its even and odd formulas, each block sum is at most $C_k m$ after aggregation.
+
+Use the product law that draws the first block in state 1 and the second in state 0. For the first block let $T_1$ sum the truncated log likelihoods and for the second let $T_0$ sum their negatives. Each has mean at most $C_km$ and $\E e^{-T_i}\le(1+e^{-B_*})^n$ by the likelihood identity and truncation. Thus its negative part has bounded mean. Markov's inequality on the positive part shows each $T_i\le H=C_km+\sqrt L$ with probability at least $c/\sqrt L$. Replacing the truncated sum by the true sum loses at most $ne^{H-B_*}(1+e^{-B_*})^n$ in probability. Indeed an increment clipped from above would force the remaining sum below $H-B_*$, and restoring an increment clipped from below can only help. By independence the joint probability is at least $c'/L$. On this event both true product densities dominate $e^{-H}$ times the mixed product density. Since the prior is near $1/2$, the oracle risk is at least $c''e^{-H}/L$ by the formula $xy/(x+y)$ for weighted densities. Hence $M=O(L/n)$ forces $C_km\ge L-o(L)$, proving the guarantee by \eqref{eq:diffgain}.
+
+Conversely take $j$ nearest $(k+1)/2$ and set $x=(L+k\log 2)/j$, $y=(L+k\log 2)/(k+1-j)$. The oracle can predict state 1 for at least $j$ positive signs. Each error is at most $1/n$ by a union bound over subsets, since a false positive sign has probability at most $e^{-x}$ and a false negative at most $e^{-y}$. Both $x,y$ diverge at comparable rates. Thus $(x+y)(1-\delta)=o(1)$ and $m\sim k(x+y)\sim L/C_k$. The hidden-group bound proves the converse.
+
+\paragraph{Groups of order $L$ or larger}
+Here $j_i\le m/k=O(1)$ and $\sum j_i^2\le m^2/k$. Set
+\[
+ T_* = k\Psi(m/k),\qquad m/8\le T_*\le m/4 .
+\]
+First we show $M\ge \exp[-T_*-o(L)]$ up to a fixed positive factor. Fix a sufficiently small constant $a\in(0,1/2)$ and minimise $P(s)=\prod_i \chi_i(s)$ over $[a,1-a]$, using $\chi_i(s)=\int f_{1i}^s f_{0i}^{1-s}\dd\mu_i$ from Lemma~\ref{lem:jeffreys}. By the truncation bound $\log P(s)\ge-T_*-o(1)$, and the individual $\chi_i(s)$ are bounded below by a positive constant independent of the fixed choice of $a$ for all sufficiently large $n$.
+
+Under the independent densities $f_1^s f_0^{1-s}/\chi_i(s)$ let $S=\sum_i z_i$, with expectation denoted by $\E_s$. Singular parts have zero tilted mass. The oracle risk at the fair prior equals
+\begin{equation}\label{eq:tilted2}
+ \tfrac12 P(s)\E_s k_s(S),\qquad k_s(v)=e^{(1-s)v}/(1+e^v).
+\end{equation}
+This follows by multiplying out the densities. The actual prior changes the risk by a factor $1+o(1)$ since the two state weights change by that factor and $xy/(x+y)$ is increasing and homogeneous. Also $\E_s S=(\log P)'(s)$ and $\Var_s S=O_a(m)$. Indeed $z^2 f_1^s f_0^{1-s}\le C_a |z'||f_1-f_0|$, by continuity at zero and exponential decay of the ratio in either tail. The same bound holds for $|z|^3$.
+
+At an interior minimum $\E_s S=0$, so $k_s(v)\ge e^{-|v|}/2$ gives $\E_s k_s(S)\ge \tfrac12\exp(-O_a(\sqrt m))$ by Jensen's inequality. At $s=a$ we have $1-\chi_i(a)\le2a j_i$ for large $n$. For $|z|\le1$ use $1-a+a e^z-e^{az}\le a(e^z-1-z)\le a z(e^z-1)$. For $z>1$ use $a(e^z-1)$ and for $z<-1$ use $\min(a|z|,1)$, with singularities by limits. Convexity of $\chi_i$ and its upper bound one give
+\[
+ 0\le \E_a S\le\sum_i\frac{1-\chi_i(a)}{(1-a)\chi_i(a)}
+ \le 4am/(1-a)
+\]
+for $a$ small enough that $2a\max j_i\le1/2$. Using $k_a(v)\ge\tfrac12\exp[-a v_+-(1-a)(-v)_+]$ and $\log P(a)\ge-4am$ gives
+\[
+ M\ge c_2\exp[-4am/(1-a)-O_a(\sqrt m)] .
+\]
+The other endpoint is symmetric. Choose $a$ with $4a/(1-a)<1/8$. This proves the required exponential bound at all minima. Consequently $T_*\ge L-o(L)$, which implies $m/4=D_k(T_*)\ge D_k(L)-o(L)$ since $1\le D_k'\le2$.
+
+For $k/L\to\lambda\in(0,\infty)$ this proves the second guarantee. For the converse take $x=y=2w_k(L)$ in the hidden group. We have $m/4=D_k(L)$ and the extra term in the observer bound is $O(1/n)$. Ignoring the common prior, the oracle risk is at most a quarter of the product affinity at $1/2$ by the arithmetic--geometric mean inequality. This is $e^{-L}/4$, completing the middle range.
+
+\paragraph{Large groups, $k/L\to\infty$}
+We now need the prefactor in the oracle risk. Here $\max j_i=o(1)$, $m$ is of order $L$, $\sum j_i^2=o(m)$ and $T_*\sim m/8$. We claim that $M\ge(1-o(1))\Bg_1(T_*)$. The endpoint estimate already suffices for boundary minima.
+
+\paragraph{A pointwise information inequality}
+Put $G=\sum_i\int\min(1,z^2)\dd J_i$. For a fixed absolute $\gamma>0$ and large $n$,
+\begin{equation}\label{eq:divgap}
+ 0\le 1-\chi_i(s)\le j_i/8-\gamma\int\min(1,z^2)\dd J_i .
+\end{equation}
+To see this, subtract the integrand of $\chi_i$ from $sf_1+(1-s)f_0$. When $0<|z|\le B_*$ the ratio to $|z|\,|f_1-f_0|$ is
+\[
+ \frac{1-s+s e^z-e^{sz}}{z(e^z-1)}.
+\]
+With $y=|z|/2$, maximising in $s$ gives $[y\coth y-1+\log(\sinh y/y)]/(4y^2)$, by $e^{sz}=(e^z-1)/z$. The difference between $y^2/2$ and this numerator vanishes at zero and has derivative $(y\coth y-1)^2/y$. It is positive for $y>0$ and asymptotic to $y^4/36$ at zero. The maximum ratio tends to zero at infinity. Compactness gives the claimed gap. When $|z|>B_*$, including singular mass, the ratio using $|z'|$ is at most $1/[B_*(1-e^{-B_*})]$. At $z=0$ both sides vanish. Integration proves \eqref{eq:divgap}.
+
+It follows that $\log P(s)\ge -m/8+\gamma G-o(m)$. Thus along interior subsequences where $G/m$ stays bounded away from zero, the Jensen bound gives $M/\Bg_1(T_*)\to\infty$.
+
+It remains to treat $G=o(m)$ and an interior minimum. The mass of $\sum_i\dd J_i$ outside every fixed neighbourhood of $z=0$ is $o(m)$, interpreting the sum as a measure on log likelihoods. Near zero, uniformly for $s\in[a,1-a]$,
+\[
+ \frac{(1-s)f_0+sf_1-f_1^s f_0^{1-s}}{|z'||f_1-f_0|}
+  \to \tfrac12s(1-s),\qquad
+ \frac{z^2 f_1^s f_0^{1-s}}{|z'||f_1-f_0|}\to1.
+\]
+The ratio for the third absolute moment tends to zero. All three are uniformly bounded. Therefore $\log P(s)=-ms(1-s)/2+o(m)$ uniformly, forcing the minimiser to satisfy $s=1/2+o(1)$. The sum of tilted second moments is $m(1+o(1))$ and that of third absolute moments is $o(m)$. Individual tilted means are $O_a(j_i)$, by subtracting $f_1-f_0$ from $z f_1^s f_0^{1-s}$ under the integral. The difference is bounded by $C_a |z'||f_1-f_0|$ also at singularities. Thus $\sigma^2=\Var_s S\sim m$ and centring preserves the third moment bound.
+
+The Berry--Esseen inequality for independent summands \cite[Eq.~1]{tyurin} gives a uniform distribution-function error $o(m)/\sigma^3=o(m^{-1/2})$ relative to $N(0,\sigma^2)$. Each $k_s$ is unimodal with variation at most two, so integration by parts preserves this error order for its expectation. Dominated convergence using $k_s(v)\le e^{-a|v|}$ and $\int k_{1/2}(v)\dd v=\pi$ yields
+\[
+ \E_s k_s(S)=\frac{\pi+o(1)}{\sqrt{2\pi m}},\qquad
+ M\ge (1-o(1))\frac{\sqrt\pi\,e^{-T_*}}{8\sqrt{T_*}}=(1-o(1))\Bg_1(T_*).
+\]
+This includes lattice signals. Together with \eqref{eq:diffgain} it gives
+\[
+ \mathcal D\ge D_k(T_*)/n+(1-o(1))\Bg_1(T_*)-o(1/n).
+\]
+By \eqref{eq:diffgain}, $m\le16L+o(1)$, so $T_*\le(2+o(1))L$. The minimum over $0\le t\le 4L$ of $D_k(t)/n+(1-o(1))\Bg_1(t)$ is $D_k(t_0)/n+\Bg_1(t_0)+o(1/n)$. Indeed $D_k'(t)=2+o(1)$ uniformly on this range. The derivative changes sign from negative to positive between the endpoints, and at every interior minimiser $-\Bg_1'(t)=(2+o(1))/n$. Appendix~\ref{app:many} then gives $t=t_0+o(1)$ and $\Bg_1(t)=(2+o(1))/n$.
+
+For the converse if $k\le n/2$ use the hidden group with $x=y=2w_k(t_0)=o(1)$. Then $m/4=D_k(t_0)$, and the extra term in the observer bound is $o(1/n)$. For the private signals the fair-prior tilt at $1/2$ gives independent fair signs with $P(1/2)=e^{-t_0}$, $kx^2\sim8t_0$ and $kx^3=o(t_0)$. The same Berry--Esseen calculation yields private oracle risk $(1+o(1))\Bg_1(t_0)$. For $k>n/2$ the Gaussian lower bound suffices since $D_k(t_0)=2t_0+o(1)$.
+
+Finally, inversion of $\Psi$ near zero gives $D_k(t_0)=2t_0-2t_0^2/(3k)+O(t_0^3/k^2)$. This proves the asserted critical correction. If $k/L^2$ does not tend to infinity, some subsequence has $k\le C L^2$ for finite $C>0$. The smaller class with minimum repetition $\lceil C L^2\rceil$ already incurs a strictly positive cost at order $1/n$ along that subsequence.
+\end{proof}
+
+\section{Keeping only the average (Theorem~\ref{thm:mean}, Proposition~\ref{prop:flag})}\label{app:mean}
+
+\paragraph{Plan}
+Lemma~\ref{lem:fixed} finds the smallest possible oracle risk when each forecaster's share of explained variance is fixed. Comparing it with the exactly computable risk of linear functions of the mean gives the achievability results. Two mixtures give the converses: one hides the prior behind a Gaussian, one hides a single perfect forecaster. The flag rule is analysed last.
+
+\paragraph{Notation for the mean comparison}
+Recall that $W=2Y-1$, $Z_i=2X_i-1$, $d=2p-1$ and $B$ is the oracle's expected squared loss on the original probability scale. Thus $4B$ is its risk for $W$. In this section $t_i$ measures explained variance, $T_0=\sum_i t_i$ and $N$ is an auxiliary count. The symbol $r$ here denotes prior odds for state zero.
+
+\subsection*{A sharp reduction at fixed individual risks}
+Exclude degenerate priors. Let $w=1-d^2=4p(1-p)$, $t_i=\Var(Z_i)/w$, and let $N$ be an auxiliary sum of independent Bernoulli variables with parameters $t_i$. Here $t_i\in[0,1]$ measures the fraction of prior variance explained by expert $i$. By the covariance identity in Lemma~\ref{lem:weak}, four times the squared risk of the unadjusted mean is
+\begin{equation}\label{eq:meanrisk}
+ w \mathcal Q_0,\qquad \mathcal Q_0=\E(1-N/n)^2.
+\end{equation}
+Indeed the signed errors $W-Z_i$ have second moments $w(1-t_i)$ and cross moments $w(1-t_i)(1-t_j)$ for $i\ne j$.
+
+\begin{lemma}\label{lem:fixed}
+Reflect if needed so $p\le1/2$. Put $r=(1-p)/p$. At given $p,t_1,\ldots,t_n$, the smallest possible oracle risk satisfies
+\[
+ 4B_{\min}=\frac{w}{1-p+p\prod_{i=1}^n(1+r t_i)/(1-t_i)} .
+\]
+This expression is zero if any $t_i=1$. It is attained by independent experiments conditional on $Y$, with expert $i$ reporting either zero or $p+(1-p)t_i$. Identical $t_i$ permit identical experiments.
+\end{lemma}
+\begin{proof}
+Suppose $t_i<1$ for all $i$. Let $\mu_i$ be the law of $X_i$ and weight it by $x(1-x)/[p(1-p)(1-t_i)]$ to get a probability law $\nu_i$. Write $\nu=\bigotimes_i\nu_i$ and $D(X)=p\prod_i(X_i/p)+(1-p)\prod_i((1-X_i)/(1-p))$. Integrating the posterior variance yields
+\begin{equation}\label{eq:jensenB}
+ 4B=w\prod_i(1-t_i)\,\E_\nu[1/D]\ \ge\
+ \frac{w\prod_i(1-t_i)}{\E_\nu D}.
+\end{equation}
+There is no contribution from endpoints. Under $\nu_i$ the mean of $X_i$ lies between $p(1-t_i)$ and $p+(1-p)t_i$. Indeed, weighting its state-zero law by $x$ increases the mean, and weighting its state-one law by $1-x$ decreases it. Thus $e_i=(\E_{\nu_i}X_i-p)/(1-p)$ satisfies $|e_i|\le t_i$. In
+\[
+ \E_\nu D=p\prod_i(1+r e_i)+(1-p)\prod_i(1-e_i)
+\]
+the linear coefficients vanish and every higher coefficient $mr^j+(-1)^j(1-p)$ is nonnegative. Replacing $e_i$ by $t_i$ gives an upper bound. For the stated two-point laws with mean $p$ each $\nu_i$ is a point mass at the larger report. Both inequalities become equalities. A perfect expert gives the remaining case directly.
+\end{proof}
+
+\subsection*{Achievability with the mean}
+Set $\rho=n^{-1/16}$. For the adjusted mean use $\alpha=2-\rho$ and forecast $(1+[\alpha\bar Z]_1)/2$. For the raw mean take $\alpha=1$. Put $T_0=\sum_i t_i$. Four times the gain over the constant half forecast before clipping is
+\begin{equation}\label{eq:linear}
+ \alpha(2-\alpha)d^2+w\left\{\frac{2\alpha T_0}{n}-
+ \frac{\alpha^2}{n^2}\Big(T_0+T_0^2-\sum_i t_i^2\Big)\right\}.
+\end{equation}
+This follows from calibration and the same covariance identity as \eqref{eq:meanrisk}. The expression is at least $\alpha(2-\alpha)(d^2+wT_0/n)$ by Jensen. For either rule it suffices to study laws with $n(1/4-R_P)\le4\log n$. Thus $nd^2+T_0=O(\rho^{-1}\log n)$ and $nB=O(\log n)$. In particular, multiplying the second term of \eqref{eq:linear} by $n$ gives $2\alpha T_0+o(1)$ uniformly.
+
+For heterogeneous experiments $T_0\ge1-o(1)$. Otherwise along some subsequence $T_0\le1-\epsilon$, and the product in Lemma~\ref{lem:fixed} is bounded since $\prod_i(1-t_i)\ge1-T_0$ and $r\to1$. This contradicts $B\to0$. This gives the leading term for the adjusted mean. Appendix~\ref{app:odd} sharpens it. When all $t_i=T_0/n$, Taylor expansion gives
+\[
+ \log\prod_i\frac{1+r t_i}{1-t_i}=2T_0+O(|d|T_0+T_0^2/n)=2T_0+o(1).
+\]
+Consequently $T_0\to\infty$ and $4B\ge (2-o(1))e^{-2T_0}$. Minimising
+$2\alpha T_0+(2-o(1))n e^{-2T_0}$ gives $\alpha(\log(2n/\alpha)+1)+o(1)$ for the lower bound on $4n(1/4-R_P)$. This proves the two required gains for identical experiments. The raw mean bound is attained to that precision by the construction of Lemma~\ref{lem:fixed} at $p=1/2$, $T_0=\log(2n)/2$.
+
+\subsection*{A limit for every adjustment under identical experiments}
+Put $\tau=(\log n)/(2n)$ and $\varpi=2\tau$. Draw $q$ from a centred normal distribution of variance $\tau$ conditioned on $|q|\le1/2$. Each fixed $q$ specifies one experiment. Each signed report is $q$ in state $W=-1$. In state $W=1$ each is one with probability $\varpi$, otherwise $q$, independently. Set the prior odds to $(1+q)/[(1-q)(1-\varpi)]$ so these reports are truthful. Then $d(q)=q+O(\tau)$ uniformly. A forecast of one if any signed report is one and zero otherwise has risk $\PP(W=1)(1-\varpi)^n$ under the mixture. The average optimal oracle risk is at most $(1/2+o(1))/n$.
+
+Generate the independent Bernoulli marks in both states, independently of $q,W$. Write $\mathsf K$ for the number of marks. Then $\mathsf K\sim\mathrm{Bin}(n,\varpi)$, and the signed mean $M$ is $q$ if $W=-1$ and $(1-\mathsf K/n)q+\mathsf K/n$ if $W=1$. Give the observer of $M$ the additional flag $G=\{\mathsf K\le5\log n\}$. The exponential moment bound gives $\PP(G^c)\le n^{-(5\log 5-4)}=O(n^{-4})$. On $G$ we have $|M-q|\le15\tau$, hence $\PP(G, |M|>\sqrt{20\tau\log n})=O(n^{-4})$ by the Gaussian tail.
+
+For $|M|\le\sqrt{20\tau\log n}$ and fixed $\mathsf K$ in $G$, put $h_+=\mathsf K/n$ and $h_-=0$. In state $s=\pm1$ the inverse $q_s=(M-h_s)/(1-h_s)$ lies inside the truncation interval for large $n$. Write $\phi$ for the truncated Gaussian density. The joint density of $M$ and state $s$, conditional on $\mathsf K$, divided by $\phi(M)$, is
+\[
+ \frac{1+s\,d(q_s)}{2(1-h_s)}
+ \exp\left(\frac{M^2-q_s^2}{2\tau}\right)
+ =\frac12\left\{1+(s+h_s/\tau)M+O(\tau\log n)\right\}.
+\]
+This uses $q_s=M-h_s+O(\tau |M|+\tau^2)$ and a uniform Taylor remainder. Average the densities over $\mathsf K$ given $G$ \emph{before} taking their ratio. Since $\E[\mathsf K/n\mid G]=2\tau+O(n^{-4})$, the difference divided by the sum gives
+$\E[W\mid M,G]=2M+O(\tau\log n)$ on this region with the flag true. Further, $\E[M^2\mid G]=\tau+O(\tau^{3/2})$. Squaring, using Cauchy--Schwarz for the cross term and bounding the signed posterior by one outside the region, gives
+\[
+ \E\big[\E(W\mid M,\ind_G)^2\big]\le4\tau+o(1/n)
+\]
+since $\tau^{3/2}\log n=o(1/n)$. The observer's squared risk is at least $1/4-\tau-o(1/n)$. Subtract the average oracle risk to obtain the stated lower bound, including the constant. The continuously mixed parameter is hidden from the observer. Each fixed experiment has only two possible reports per expert.
+
+\subsection*{An exact result for odd panels and a bound for even panels}
+\label{app:odd}
+For all $n\ge100$ define $a=2n/(n+1)$ and $C=a(2-a)=4n/(n+1)^2$. Then
+\begin{equation}\label{eq:grid}
+ 0\le \frac14-\frac{n}{(n+1)^2}-R_n^{\ci,\mathrm{mean}}
+ \le\frac{\ind_{\{n\ {\rm even}\}}\,2^{1-\lfloor n/16\rfloor}}{4(n+1)^2}.
+\end{equation}
+The threshold $100$ simplifies the estimates. It is not claimed to be sharp.
+
+For the upper bound on regret use the signed forecast $[a\bar Z]_1$. By \eqref{eq:linear} and the gain from clipping, four times the improvement over $1/4$ in regret is at least
+\[
+ C-Cw J+4B+(a|d|-1)_+^2,\qquad
+ J=1-T_0+\frac1n\sum_{i\ne j}t_i t_j=\E[(1-N)(1-N/n)].
+\]
+Indeed the decrease in squared error upon projection to the interval is at least the squared distance to the interval, a convex function. We have $J\le\PP(N=0)$, and
+$J\le(1-T_0/n)(1-(n-1)T_0/n)$ by Cauchy--Schwarz. Only $T_0<n/(n-1)$ needs attention. If $|d|\ge0.61$, the clipping term exceeds $C$. Otherwise $r\le161/39$ after reflection. In \eqref{eq:jensenB},
+\[
+ \E_\nu D\le 1-p+p\exp(rT_0)<25 .
+\]
+For $r\le3$ use $e^{3.04}<21$, and for $r>3$ use $p<1/4$ and $e^{4.2}<70$. Thus $4B\ge w\PP(N=0)/25\ge CwJ$. This proves the claimed guarantee.
+
+For the converse put $k=\lfloor(n+1)/2\rfloor$. Use one perfect expert and $n-1$ uninformed experts. Mix the $k$ possible signed priors
+\[
+ d_j=\frac{2j-k+1}{n-1},\quad 0\le j<k .
+\]
+The signed mean takes values $M_j=(2j-k)/n$, $0\le j\le k$. Each interior value comes from state $+1$ at $d_{j-1}$ or state $-1$ at $d_j$. Choose positive weights $\pi_j$ summing to one by
+\[
+ \frac{\pi_j}{\pi_{j-1}}
+ =\frac{1+d_{j-1}}{1-d_j}\frac{1-a M_j}{1+a M_j},\qquad 1\le j<k .
+\]
+Then $\E[W\mid \bar Z=M_j]=aM_j$ at each interior value. At the endpoints the posterior is certain, so the discrepancy is zero for odd $n$ and $1/(n+1)$ in absolute value for even $n$. The two endpoint masses together are at most $2^{1-\lfloor n/16\rfloor}$. Indeed for $1\le j\le\lfloor n/16\rfloor$ the first factor is at least $1/3$, the second at least six, and reflection gives the other end. The untruncated linear forecast has signed gain $C$ at each prior by \eqref{eq:linear}. The mixture observer can improve it only by the mean squared discrepancy from the conditional expectation. The oracle has zero risk. Dividing by four gives \eqref{eq:grid}.
+
+\subsection*{Exact regret of the raw mean with unequal experiments}
+One perfectly informed expert and $n-1$ uninformed experts at $p=1/2$ give regret $(1-1/n)^2/4$. We prove this is maximal. Write $b=(1-1/n)^2$, $a=1-b$ and $P_0=\prod_i(1-t_i)$. If $P_0=0$ then \eqref{eq:meanrisk} suffices. Otherwise order $t_1\ge\cdots\ge t_n$ and put $u_i=t_i/(1-t_i)$ and $S_0=\sum_{i>1}u_i$. Considering $N=0,1,2$ and bounding the remaining values by $b$ gives
+\[
+ \mathcal Q_0\le b+P_0(a-c S_0^2),\qquad c=\frac{2n-3}{2n(n-1)}.
+\]
+Indeed $\PP(N=2)/P_0=\sum_{i<j}u_i u_j\ge(S_0^2+\sum_{i>1}u_i^2)/2\ge nS_0^2/[2(n-1)]$.
+
+For $n\ge3$ use \eqref{eq:jensenB}. Each factor $\E_{\nu_i}X_i/p$ and $\E_{\nu_i}(1-X_i)/(1-p)$ is at most $1/[w(1-t_i)]$ by $x(1-x)\le1/4$ in the weighting. Apply this to every expert except the first. Its two remaining terms sum to one with the prior weights. Thus $4B\ge wP_0 w^{n-1}\prod_{i>1}(1-t_i)\ge wP_0 e^{-z-S_0}$, where $z=-(n-1)\log w$. Since $1/P_0\ge1+n S_0/(n-1)$ and $1/w-1\ge z/(n-1)$, the desired $w\mathcal Q_0-4B\le b$ follows from
+\[
+ c S_0^2+ e^{-z-S_0}+\lambda z+z S_0/n\ge a,\qquad
+ \lambda=(n-1)/n^2.
+\]
+For $z\ge1$ use $e^{-x}\ge\lambda(1+\log(1/\lambda)-x)$. The result follows from $\log(n^2/(n-1))\ge n/(n-1)$ for $n\ge3$. For $0\le z\le1$ use the same tangent with $1/n$ in place of $\lambda$. Completing the square in $S_0$ gives the lower bound
+\[
+ (1+\log n)/n-z/n^2-(1-z)^2/(4cn^2).
+\]
+It is concave in $z$. The two endpoints suffice since $\log n\ge1$ and $\log n\ge1-1/n+(n-1)/(2(2n-3))$ (check $n=3$ directly and use $\log 4>4/3$ thereafter).
+
+For $n=2$ put $s=\sqrt{t_1t_2}$. Formula \eqref{eq:meanrisk} and Lemma~\ref{lem:fixed} give
+\[
+ 4R_P\le w\left\{\frac14-\frac{s^2}4+
+ P_0\left(\frac34-\frac{1}{1+rs^2}\right)\right\}.
+\]
+If the coefficient of $P_0$ is positive replace $P_0$ by $(1-s)^2$, otherwise the result already follows. Using $w=4r/(1+r)^2$, the required inequality becomes
+\[
+ (r-1)^2(1+rs^2)+4rs^2(1+rs^2)+4r(1-s)^2(1-3rs^2)\ge0.
+\]
+Substitute $r=1+y$, $s=x/(1+x)$ and multiply by $(1+x)^4$. The coefficients in increasing powers of $y$ are
+\begin{align*}
+ &8x^4+8x^3-4x^2+8x+4,\quad
+ 12x^4+8x^3-16x^2+8x+4,\\
+ &6x^4+6x^3-5x^2+4x+1,\quad x^2(1+x)^2.
+\end{align*}
+All are nonnegative by pairing the cubic and linear terms. This proves Theorem~\ref{thm:mean}.
+
+
+\subsection*{The flag rule at $n=100$}
+\begin{proof}[Proof of Proposition~\ref{prop:flag}]
+Use $a,C,w,J,T_0$ from Appendix~\ref{app:odd} at $n=100$. Let $\phi_0=(1+[a\bar Z]_1)/2$ and $U=(1-C)/4<0.240198$. The flag is empty unless some $|Z_i|\ge0.97$. In that case record the sign of the first such report in a fixed ordering. Let $\phi_1$ equal $\phi_0$ on the empty flag and the corresponding certainty otherwise. Use
+\[
+ f=0.997 \phi_0+0.003 \phi_1 .
+\]
+Write $D_0=U-R_P(\phi_0)\ge0$. The proof of \eqref{eq:grid} gives
+\[
+ 4D_0\ge 4B-CwJ+(a|d|-1)_+^2.
+\]
+If $D_0>0.0032$, convexity and the loss bound of one suffice to give $R_P(f)<U-0.0002$. This covers $|d|\ge0.61$, since $J\le1$ and $w\le1-0.61^2$ there. It also covers $T_0\ge90$, since $|W-[a\bar Z]_1|\le a|W-\bar Z|$ and $\mathcal Q_0\le1-T_0/100$ in \eqref{eq:meanrisk}. Henceforth $|d|<0.61$, so $w>0.62$.
+
+Set $p_i=\PP(|Z_i|\ge0.97)$. By calibration the chance that report $i$ triggers the flag with the wrong sign is at most $0.015p_i$. Thus convexity gives
+\[
+ R_P(f)\le U-D_0+0.003\cdot0.015\sum_i p_i,\qquad
+ p_i\le \frac{w t_i}{(0.97-|d|)^2}\le 4.85t_i.
+\]
+The last ratio increases with $|d|$. On $1.10\le T_0\le 2$, the net improvement is at least
+\[
+ \frac{0.039\cdot0.62}{4}(T_0-1-T_0^2/100)-0.003\cdot0.015\cdot4.85 T_0>0.0002
+\]
+by concavity and the endpoints. On $2\le T_0\le90$ the first term alone exceeds $0.0032$.
+
+Suppose $T_0\le1.10$. Put $y=\max t_i$ and $P_0=\prod_i(1-t_i)$. If $y\ge0.992$, the chance of no flag is at most $0.008/(1-0.97^2)$ by considering $1-Z_i^2$ for a maximising expert. Hence
+\[
+ R_P(\phi_1)\le \frac{0.008}{1-0.97^2}+0.015(1+4.85\cdot0.108)<0.159.
+\]
+Using $R_P(\phi_0)\le U$ gives the desired improvement.
+
+For $y<0.992$ write $D_*=\E_\nu D$ from \eqref{eq:jensenB}. Since $J\le P_0$,
+$4D_0\ge wP_0(1/D_*-C)$. It suffices to show $D_0>0.00045$ because the flag penalty is below $0.00025$.
+\begin{itemize}
+\item If $y\le0.8$ then $P_0\ge0.14$. Transferring mass from a smaller $t_i$ to a larger one until a boundary is reached decreases the product, leaving at worst $0.8,0.3$ and zeros. For $T_0\le1.011$ use $D_*\le1+(e^{rT_0}-1)/(1+r)<14$, by monotonicity in $r\le161/39$. For $1.011<T_0\le1.10$ use $D_*<20$ and $J\le0$. Either bound suffices.
+\item Otherwise keep the maximising coordinate in $\E_\nu D$ and bound all other factors by $1+r t_i$ in both products, as in Lemma~\ref{lem:fixed}. This gives $D_*\le\exp(r(T_0-y))$. For $0.8<y\le0.96$ use $D_*<3.5$ and $P_0\ge0.04(1-0.30)$. For $0.96<y<0.992$ use $D_*<1.8$ and $P_0\ge0.008(1-0.14)$. In each case the bound on $D_0$ follows.
+\end{itemize}
+Thus $R_P(f)<U-0.0002<0.2400$ uniformly. The constants are conservative. The argument establishes a separation, without identifying the optimal rule for this panel size.
+\end{proof}
+
+\section{Scripts, data and replay}\label{app:repro}
+
+All code is in the folder \texttt{code/} that accompanies this paper (MIT licence). It needs Python 3.12 and the packages pinned in \texttt{code/requirements.txt}; every check runs single-threaded. The command \texttt{python3 -B run\_all.py}, run in \texttt{code/}, first verifies the SHA-256 checksums of all files, then runs every check below in a fresh interpreter and compares its output with the recorded output in \texttt{code/logs/}. A full replay took about four minutes on a laptop (peak memory about 0.65\,GB); \texttt{--quick} skips the four slowest scripts. Scripts that carry proofs use \texttt{assert} statements and refuse to run under \texttt{python -O}.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}@{}}\toprule
+Script & What it checks\\\midrule
+\multicolumn{2}{@{}l}{\emph{Folder} \texttt{certificates/two\_experts}}\\
+\texttt{verify\_two.py} & Theorem~\ref{thm:two}: Table~\ref{tab:central}, resultant, roots; $339/977$ example\\
+\texttt{product.py} & Appendix~\ref{app:secondtwo}: second certificate\\
+\texttt{verify\_affine.py} & Proposition~\ref{prop:affine}\\
+\multicolumn{2}{@{}l}{\emph{Folder} \texttt{certificates/average\_prior}}\\
+\texttt{verify\_average.py} & Lemma~\ref{lem:pointwise} (Appendix~\ref{app:avgcert})\\
+\texttt{second/check.py},\newline \texttt{second/tests.py} & Same certificate, integer arithmetic\\
+\texttt{verify\_iid.py},\newline \texttt{verify\_independent.py} & Appendix~\ref{app:avgcert2}\\
+\texttt{verify\_general\_average.py} & Proposition~\ref{prop:avghet}\\
+\multicolumn{2}{@{}l}{\emph{Folder} \texttt{certificates/panels}}\\
+\texttt{verify\_finite.py} & Table~\ref{tab:finite} (interval arithmetic)\\
+\texttt{verify\_mean.py} & Theorem~\ref{thm:mean}, Proposition~\ref{prop:flag}\\
+\texttt{separation\_check.py} & Theorem~\ref{thm:many}(c)\\
+\texttt{series\_checks.py},\newline \texttt{affinity\_checks.py} & Expansions in Appendix~\ref{app:logodds}, Lemma~\ref{lem:jeffreys}\\
+\multicolumn{2}{@{}l}{\emph{Folder} \texttt{numerics}}\\
+\texttt{diagnostics.py},\newline \texttt{gaussian\_bounds.py} & Constants $K$, $p_*$, $\kappa$; Gaussian bounds (floating point)\\
+\texttt{three\_experts.py} & Section~\ref{sec:three} (numerical)\\
+\texttt{claim\_values.py} & Exact values quoted in the text (Propositions~\ref{prop:forced} and \ref{prop:avghet}, Theorem~\ref{thm:round})\\
+\texttt{claim\_values.py} & Exact values quoted in the text (Propositions~\ref{prop:forced}, \ref{prop:avghet}; Theorem~\ref{thm:round})\\
+\texttt{attack\_two.py} & Numerical search for counterexamples to Theorems~\ref{thm:two} and \ref{thm:avg}\\
+\texttt{figures.py} & Figures~\ref{fig:two} and \ref{fig:panels}\\
+\multicolumn{2}{@{}l}{\emph{Folders} \texttt{empirical/bench} \emph{and} \texttt{empirical/human}}\\
+\texttt{benchmark.py} & Table~\ref{tab:empirical}, Bayesian columns\\
+\texttt{reconstruct.py},\newline \texttt{influence.py} & Table~\ref{tab:empirical}, participant columns (need the data file)\\
+\multicolumn{2}{@{}l}{\emph{Folder} \texttt{code}}\\
+\texttt{rules.py},\newline \texttt{panel\_rules.py} & Ready-to-use rules, with self-tests\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Human data}
+The participant columns of Table~\ref{tab:empirical} come from the public file of \cite{kong}. That file is not redistributed with this paper. \texttt{code/empirical/human/README.md} gives the exact Git object and SHA-256 digest to retrieve and check; the shipped outputs (\texttt{reconstruction.txt} and two CSV files of aggregates) were produced by the scripts from that file. For this release they were not regenerated.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{abs} Arieli, I., Babichenko, Y., \& Smorodinsky, R. (2018). Robust forecast aggregation. \emph{Proceedings of the National Academy of Sciences, 115}(52), E12135--E12143. \url{https://doi.org/10.1073/pnas.1813934115}
+\bibitem{absarxiv} Arieli, I., Babichenko, Y., \& Smorodinsky, R. (2018). \emph{Robust forecast aggregation} (Version 3, including Appendix B). arXiv:1710.02838. \url{https://arxiv.org/abs/1710.02838v3}
+\bibitem{absz} Arieli, I., Babichenko, Y., Talgam-Cohen, I., \& Zabarnyi, K. (2023). Universally robust information aggregation for binary decisions. In \emph{Proceedings of the 24th ACM Conference on Economics and Computation}. \url{https://doi.org/10.1145/3580507.3597710}
+\bibitem{bg} Babichenko, Y., \& Garber, D. (2018). \emph{Learning of optimal forecast aggregation in partial evidence environments}. arXiv:1802.07107. \url{https://arxiv.org/abs/1802.07107}
+\bibitem{baron} Baron, J., Mellers, B. A., Tetlock, P. E., Stone, E., \& Ungar, L. H. (2014). Two reasons to make aggregated probability forecasts more extreme. \emph{Decision Analysis, 11}(2), 133--145. \url{https://doi.org/10.1287/deca.2014.0293}
+\bibitem{bordley} Bordley, R. F. (1982). A multiplicative formula for aggregating probability assessments. \emph{Management Science, 28}(10), 1137--1148. \url{https://doi.org/10.1287/mnsc.28.10.1137}
+\bibitem{chen} Chen, Z., Peng, C., \& Tang, W. (2026). \emph{Prior-agnostic robust forecast aggregation} (Version 2). arXiv:2604.24517. \url{https://arxiv.org/abs/2604.24517v2}
+\bibitem{doil} De Oliveira, H., Ishii, Y., \& Lin, X. Robust aggregation of correlated information. \emph{The Review of Economic Studies}, advance article. \url{https://doi.org/10.1093/restud/rdag117}
+\bibitem{dietrich} Dietrich, F. (2010). Bayesian group belief. \emph{Social Choice and Welfare, 35}(4), 595--626. \url{https://doi.org/10.1007/s00355-010-0453-x}
+\bibitem{epsample} Evidence Press (Anonymous). Earlier research release on the sample complexity of forecast aggregation. Zenodo. \url{https://doi.org/10.5281/zenodo.24532624}
+\bibitem{eppool} Evidence Press (Anonymous). Earlier research release on fixed-weight pooling of calibrated forecasts. Zenodo. \url{https://doi.org/10.5281/zenodo.24723255}
+\bibitem{genestzidek} Genest, C., \& Zidek, J. V. (1986). Combining probability distributions: A critique and an annotated bibliography. \emph{Statistical Science, 1}(1), 114--135. \url{https://doi.org/10.1214/ss/1177013825}
+\bibitem{guo} Guo, Y., Hartline, J. D., Huang, Z., Kong, Y., Shah, A., \& Yu, F.-Y. (2025). Algorithmic robust forecast aggregation. In \emph{Proceedings of the 26th ACM Conference on Economics and Computation}. \url{https://doi.org/10.1145/3736252.3742674}. Numerical results in arXiv:2401.17743.
+\bibitem{hv} Harremo\"es, P., \& Vajda, I. (2010). \emph{On pairs of $f$-divergences and their joint range}. arXiv:1007.0097. \url{https://arxiv.org/abs/1007.0097}
+\bibitem{johnson} Johnson, D. H., \& Sinanovi\'c, S. \emph{Symmetrizing the Kullback--Leibler distance} [technical manuscript]. Rice University. \url{https://www.ece.rice.edu/~dhj/resistor.pdf}
+\bibitem{kong} Kong, Y., Wang, S., \& Wang, Y. (2024). \emph{The surprising benefits of base rate neglect in robust aggregation}. arXiv:2406.13490. \url{https://arxiv.org/abs/2406.13490v1}. Data: \emph{Probability task data}, \url{https://github.com/EconCSPKU/Probability-Task-Data}.
+\bibitem{levyrazin} Levy, G., \& Razin, R. (2022). Combining forecasts in the presence of ambiguity over correlation structures. \emph{Journal of Economic Theory, 199}, 105075. \url{https://doi.org/10.1016/j.jet.2020.105075}
+\bibitem{linchen} Lin, T., \& Chen, Y. (2023). Sample complexity of forecast aggregation. \emph{Advances in Neural Information Processing Systems, 36}. arXiv:2207.13126. \url{https://arxiv.org/abs/2207.13126}
+\bibitem{nr22} Neyman, E., \& Roughgarden, T. (2022). Are you smarter than a random expert? The robust aggregation of substitutable signals. In \emph{Proceedings of the 23rd ACM Conference on Economics and Computation}. \url{https://doi.org/10.1145/3490486.3538243}
+\bibitem{nr23} Neyman, E., \& Roughgarden, T. (2023). From proper scoring rules to max-min optimal forecast aggregation. \emph{Operations Research}. \url{https://doi.org/10.1287/opre.2022.2414}
+\bibitem{ns} Nussbaum, M., \& Szko\l a, A. (2009). The Chernoff lower bound for symmetric quantum hypothesis testing. \emph{The Annals of Statistics, 37}(2), 1040--1057. \url{https://doi.org/10.1214/08-AOS593}
+\bibitem{palleysoll} Palley, A. B., \& Soll, J. B. (2019). Extracting the wisdom of crowds when information is shared. \emph{Management Science, 65}(5), 2291--2309. \url{https://doi.org/10.1287/mnsc.2018.3047}
+\bibitem{peker} Peker, C., \& Wilkening, T. (2025). Robust recalibration of aggregate probability forecasts using meta-beliefs. \emph{International Journal of Forecasting, 41}(2), 613--630. \url{https://doi.org/10.1016/j.ijforecast.2024.09.005}
+\bibitem{ranjan} Ranjan, R., \& Gneiting, T. (2010). Combining probability forecasts. \emph{Journal of the Royal Statistical Society: Series B, 72}(1), 71--91. \url{https://doi.org/10.1111/j.1467-9868.2009.00726.x}
+\bibitem{salazar} Salazar, D. S. P. (2023). Bound for the moment generating function from the detailed fluctuation theorem. \emph{Physical Review E, 107}(6), L062103. \url{https://doi.org/10.1103/PhysRevE.107.L062103}
+\bibitem{sason} Sason, I. (2014). \emph{Tight bounds for symmetric divergence measures and a refined bound for lossless source coding}. arXiv:1403.7164. \url{https://arxiv.org/abs/1403.7164}
+\bibitem{satopaa} Satop\"a\"a, V. A., Baron, J., Foster, D. P., Mellers, B. A., Tetlock, P. E., \& Ungar, L. H. (2014). Combining multiple probability predictions using a simple logit model. \emph{International Journal of Forecasting, 30}(2), 344--356. \url{https://doi.org/10.1016/j.ijforecast.2013.09.009}
+\bibitem{tyurin} Tyurin, I. (2009). \emph{New estimates of the convergence rate in the Lyapunov theorem}. arXiv:0912.0726. \url{https://arxiv.org/abs/0912.0726}
+\end{thebibliography}
+\end{document}

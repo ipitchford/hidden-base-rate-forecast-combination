@@ -1,0 +1,1 @@
+separation_check.py: (5/28)*Fbound(5/8) > 0.0227 > K verified exactly

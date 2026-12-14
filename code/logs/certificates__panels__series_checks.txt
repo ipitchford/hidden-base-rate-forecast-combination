@@ -1,0 +1,2 @@
+Rounding example lower bound 0.023120522794047377
+Compression threshold quartic, pointwise gap, independent binary expansion and 1/3 coefficient verified.

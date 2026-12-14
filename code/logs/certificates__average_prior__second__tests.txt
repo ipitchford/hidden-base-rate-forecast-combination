@@ -1,0 +1,3 @@
+Four transcriptions agree at all 64 rational triples.
+Both child transforms agree with direct lifting in degrees 1 to 9.
+Perturbed constant, linear and quadratic terms correctly rejected.

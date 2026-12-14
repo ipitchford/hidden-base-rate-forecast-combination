@@ -1,0 +1,49 @@
+name: verify
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Checksums of every shipped file
+        shell: bash
+        run: sha256sum -c --quiet SHA256SUMS
+      - name: Quick replay with assertions enabled (run_all.py excludes timing lines from the comparison)
+        shell: bash
+        working-directory: code
+        run: |
+          unset PYTHONOPTIMIZE
+          uv run --no-project --python 3.12 --with-requirements requirements.txt python3 -B run_all.py --quick | tee "$RUNNER_TEMP/quick.out"
+          grep -qx 'All checks passed.' "$RUNNER_TEMP/quick.out"
+          ! grep -E '^(FAIL|DIFF) ' "$RUNNER_TEMP/quick.out"
+      - name: Negative controls (altered recorded value; altered file without checksum; python -O)
+        shell: bash
+        run: |
+          unset PYTHONOPTIMIZE
+          N="$RUNNER_TEMP/neg"; mkdir "$N"
+          LOG=code/logs/numerics__claim_values.txt
+          cp -R . "$N/value"; cp -R . "$N/hash"
+          sed -i '1s/^K (Theorem 2) 0\.0225424859374$/K (Theorem 2) 0.0225424859375/' "$N/value/$LOG" "$N/hash/$LOG"
+          ! cmp -s "$LOG" "$N/value/$LOG"
+          NEW=$(sha256sum "$N/value/$LOG" | cut -d' ' -f1)
+          sed -i "s#^[0-9a-f]\{64\}  $LOG\$#$NEW  $LOG#" "$N/value/SHA256SUMS"
+          (cd "$N/value/code" && ! uv run --no-project --python 3.12 --with-requirements requirements.txt python3 -B run_all.py --quick > "$N/value.out" 2>&1)
+          grep -q '^DIFF   numerics/claim_values.py' "$N/value.out"
+          (cd "$N/hash/code" && ! uv run --no-project --python 3.12 --with-requirements requirements.txt python3 -B run_all.py --quick > "$N/hash.out" 2>&1)
+          grep -q 'SHA256 mismatch or missing file: code/logs/numerics__claim_values.txt' "$N/hash.out"
+          (cd code && ! uv run --no-project --python 3.12 --with-requirements requirements.txt python3 -O -B run_all.py > "$N/opt.out" 2>&1)
+          grep -q 'Run without -O' "$N/opt.out"
+          (cd code/certificates/two_experts && ! uv run --no-project --python 3.12 --with-requirements ../../requirements.txt python3 -O -B verify_two.py > "$N/opt2.out" 2>&1)
+          grep -q 'Run without -O' "$N/opt2.out"
+          echo "negative controls fired"

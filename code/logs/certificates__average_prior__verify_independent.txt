@@ -1,0 +1,7 @@
+0 130 per thousand: 21 closed boxes
+130 180 per thousand: 65 closed boxes
+180 220 per thousand: 568 closed boxes
+220 250 per thousand: 37 closed boxes
+250 300 per thousand: 27 closed boxes
+300 500 per thousand: 52 closed boxes
+PASS. 770 boxes and 2016 positive definite matrices.

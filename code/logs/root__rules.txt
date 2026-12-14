@@ -1,0 +1,1 @@
+rules.py: 9,801 interior pairs agree with exact rational formulas; endpoint and symmetry checks pass.

@@ -1,0 +1,7 @@
+Stationary zero and Taylor test passed. Radius 1/10000, remainder multiplier <= 231423942237719377633763358999/125000000000000000000000000
+small, small (8, 8, 5) orthant 11 Taylor 0 max depth 6
+triangle 1 (6, 8, 5) orthant 30 Taylor 0 max depth 12
+triangle 2 (6, 7, 5) orthant 9 Taylor 0 max depth 5
+large, large (7, 7, 4) orthant 225 Taylor 7 max depth 42
+central priors (8, 8, 7) orthant 75 Taylor 0 max depth 14
+PASS 357 leaves

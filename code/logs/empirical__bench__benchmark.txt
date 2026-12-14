@@ -1,0 +1,2 @@
+Checked 29889 distinct design pairs. 11/11 Table G1 rules match at four decimals for both mean and maximum.
+Rebuilt summary.csv, G1-check.csv and examples.csv.

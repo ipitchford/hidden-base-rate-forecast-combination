@@ -1,0 +1,19 @@
+Environment of the release replay (0.1.0-candidate, 14 December 2026)
+
+Machine: Apple silicon laptop, macOS 27.2.1 (arm64).
+Interpreter: CPython 3.12.11 (managed by uv 0.10.4), optimisation off (sys.flags.optimize = 0), -B.
+Packages (code/requirements.txt, installed by uv): sympy 1.14.0, mpmath 1.3.0, numpy 2.3.5, scipy 1.17.0, matplotlib 3.10.7.
+Threads: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and NUMEXPR_NUM_THREADS = 1 (run_all.py also sets these for each script).
+Command (from code/): uv run --no-project --python 3.12 --with-requirements requirements.txt python3 -B run_all.py
+Wall time 141 s; peak resident memory about 0.64 GB.
+
+Assertions: the runner and every script whose assertions carry a proof refuse to run under python -O. Do not set PYTHONOPTIMIZE.
+Comparisons: run_all.py compares each script's output with code/logs/ exactly, after removing lines that report running time.
+
+Continuous integration: GitHub Actions, ubuntu-24.04, uv-managed CPython 3.12 with the same pinned packages, run_all.py --quick
+(the four slowest scripts are skipped) plus negative controls; see .github/workflows/verify.yml.
+
+PDF: manuscript.pdf built from manuscript.tex with pdfTeX 1.40.29 (TeX Live 2026), three passes, -halt-on-error.
+
+Not run at release: code/empirical/human (needs the third-party data file described in code/empirical/human/README.md, which is not
+redistributed) and numerics/figures.py (figures are shipped as built by the authors' run; run_all.py --figures redraws them).

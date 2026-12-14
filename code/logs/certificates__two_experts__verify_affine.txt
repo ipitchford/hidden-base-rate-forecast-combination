@@ -1,0 +1,4 @@
+Pair identity, signal law and all scalar comparisons passed.
+Both transformed polynomials have 165 positive coefficients.
+Worst-case regret of every affine log-odds rule exceeds 0.0225984.
+Four-structure mixture optimum lies in (0.0225984, 0.022598413).

@@ -1,0 +1,10 @@
+PASS: ternary flag gives regret strictly below 0.2400 for 100 reports
+n=100 lower 28750964460502568248806503221017742036797/119697413921693539959671913883523835802972 upper 9801/40804 gap 212364257975087304466792865673/6044719403045523767963431651117953708050086
+n 100 grid verified 50 priors, scaled interval in units of 1e-15 240197039505895 240197039505931
+n 101 grid verified 51 priors, scaled interval in units of 1e-15 240292195309496 240292195309497
+n 102 grid verified 51 priors, scaled interval in units of 1e-15 240385521726813 240385521726836
+n 103 grid verified 52 priors, scaled interval in units of 1e-15 240477071005917 240477071005918
+n 200 grid verified 100 priors, scaled interval in units of 1e-15 245049627484468 245049627484469
+n 301 grid verified 151 priors, scaled interval in units of 1e-15 246699706153238 246699706153239
+n 1000 grid verified 500 priors, scaled interval in units of 1e-15 249001997003995 249001997003996
+PASS: finite comparisons, n=2 polynomial, grid, and 1080 small-panel examples

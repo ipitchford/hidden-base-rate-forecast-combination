@@ -1,0 +1,4 @@
+n=2 check: grid worst regret of F 0.022542 (K = 0.022542)
+n=3: chosen c = 2.625 (prior odds exp(+-c), i.e. priors 0.0675 and 0.9325)
+n=3: fine-grid worst regret 0.04513 at prior 0.1130; locally refined 0.04513
+n=3: certified lower bound for R_3 (Table 4) 0.023104; plain-mean upper bound 1/9 = 0.111111

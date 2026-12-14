@@ -1,0 +1,12 @@
+K (Theorem 2) 0.0225424859374
+p_* (Theorem 2) 0.1909830056  t_* = odds(p_*) - check: True
+priors of the two plug-in updates (Section 3) 0.1464 0.8536
+F(0.6, 0.8) (Section 1) 54/73 0.7397
+Proposition 4 example regret 8336/368445 0.022624815 exceeds K: True
+Proposition 8 maximum 0.0259923583082
+Section 4.1: reduction of the unequal worst case by F, percent 13.27
+Theorem 9 coefficients 0.0729490 0.118034
+first-order cost at h = 1/100 0.000729 0.00118 as percent of K 3.24 5.24
+first-order cost at h = 1/20 0.00365 0.00590 as percent of K 16.2 26.2
+rounding example 1131008/48917925 0.0231205
+claim_values.py: all assertions passed

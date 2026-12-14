@@ -1,0 +1,8 @@
+clearing identity for the affine majorant verified
+range 1/2<=t<=1 (paper case one): substitution y 2*y + 2 nonzero count 41 min 192 sum 11354304
+range 1/2<=t<=1 (paper case one): substitution 4*y + 1 2*y + 2 nonzero count 42 min 20832 sum 1026539904
+range 1/2<=t<=1 (paper case one): substitution y + 2 1 nonzero count 42 min 32 sum 2558736
+cubic in t: a=-m(m+3)^2<0, d=C m D^2>0, P(1/2)>0 verified
+range 0<t<1/2 (paper case two): signs ++---+ values at 1/50,1,20 +-+
+range 0<t<1/2 (paper case two): signs ++-------++ values at 1/50,1,20 ---
+PASS product.py

@@ -1,0 +1,26 @@
+Stationary point and enclosures verified
+Positive Hessian matrices 196
+Positive Hessian matrices 196
+Positive Hessian matrices 196
+Positive Hessian matrices 196
+report regions, prior region, slope endpoint 0 0 0 3281/200000 leaves [1]
+report regions, prior region, slope endpoint 0 0 1 3281/200000 leaves [7]
+report regions, prior region, slope endpoint 0 1 0 3281/200000 leaves [1]
+report regions, prior region, slope endpoint 0 1 1 3281/200000 leaves [1]
+report regions, prior region, slope endpoint 0 2 0 3281/200000 leaves [30, 41, 36, 44, 1, 1]
+report regions, prior region, slope endpoint 0 2 0 8203/500000 leaves [30, 41, 36, 44, 1, 1]
+report regions, prior region, slope endpoint 0 2 1 3281/200000 leaves [13]
+report regions, prior region, slope endpoint 0 2 1 8203/500000 leaves [13]
+report regions, prior region, slope endpoint 1 1 0 3281/200000 leaves [1]
+report regions, prior region, slope endpoint 1 1 1 3281/200000 leaves [1]
+report regions, prior region, slope endpoint 1 2 0 3281/200000 leaves [4]
+report regions, prior region, slope endpoint 1 2 0 8203/500000 leaves [4]
+report regions, prior region, slope endpoint 1 2 1 3281/200000 leaves [5]
+report regions, prior region, slope endpoint 1 2 1 8203/500000 leaves [5]
+report regions, prior region, slope endpoint 2 2 0 3281/200000 leaves [1]
+report regions, prior region, slope endpoint 2 2 0 8203/500000 leaves [1]
+report regions, prior region, slope endpoint 2 2 1 3281/200000 leaves [5]
+report regions, prior region, slope endpoint 2 2 1 8203/500000 leaves [5]
+Central-prior leaves 75
+Total leaves 449
+PASS

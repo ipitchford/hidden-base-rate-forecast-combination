@@ -1,0 +1,260 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 14 December 2026 for 0.1.0-candidate from the dated search record of the source manuscripts (searches 13 December 2026, two general web indexes, English only), the source-verification log of 14 December 2026 (DOIs checked against a bibliographic index; ABS arXiv v3 read directly), REVIEW.md and Sections 1 and 9 of the paper. It records scrutiny performed, not a priority claim.",
+ "contributionMap": [
+  {
+   "claim": "For two conditionally independent forecasters with a common prior hidden from the combiner, the minimax regret is exactly K = (5*sqrt(5)-11)/8, for equally or unequally informed forecasters, attained by F = r(r+3)/(r^2+6r+1) of the product r of the reported odds",
+   "unit": "statement",
+   "paperLocation": "Abstract; Theorem 2; Section 3",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "\"robust forecast aggregation\" \"0.0225\" regret solved algorithm; \"0.022542\" robust aggregation exact conjecture two conditionally independent signals optimal Arieli; \"robust forecast aggregation\" solution proof conjecture Arieli Babichenko Smorodinsky 0.02254"
+    }
+   ],
+   "closestPriorWork": "Arieli, Babichenko and Smorodinsky 2018 (lower bound K, Theorem 2 of their paper); Guo et al. 2025, Section 7.1 (numerical value about 0.0226 by discretisation); Chen, Peng and Tang 2026, Proposition 3.5 and Table 4 (logit rule with numerical worst regret about 0.022599)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "the lower bound is due to ABS and is attributed; no exact upper bound attaining K found; not a priority claim"
+  },
+  {
+   "claim": "The rational map F on the odds product; equivalently one step of Halley iteration for the square root, or the average of two plug-in Bayes updates at fixed priors",
+   "unit": "identification",
+   "paperLocation": "Theorem 2 and the remarks after it; Section 3",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "\"forecast aggregation\" \"m+3\" \"3m+1\" Bayesian product odds logarithmic pooling minimax regret; Halley iteration square root rational map; prior shrinkage aliases"
+    }
+   ],
+   "closestPriorWork": "Halley iteration x - 2x(x^2-m)/(3x^2+m) evaluated at x = m (classical root-finding); Bordley 1982 and Genest and Zidek 1986 for multiplicative pooling",
+   "verdict": "partially-known-cited",
+   "verdictNote": "no novelty is claimed for the rational function; its exact minimax property is the contribution"
+  },
+  {
+   "claim": "Proof of Conjecture 3 of Arieli, Babichenko and Smorodinsky: the average-prior rule attains K for identically informed forecasters, and whenever the forecasters lean the same way on average in the rarer state (b1 b2 >= 0)",
+   "unit": "proof",
+   "paperLocation": "Theorem 6, Lemma 7, Section 4, Appendices C and D",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "\"average prior\" \"regret\" conditionally i.i.d. experts conjecture 0.02254 solution 2026; \"robust forecast aggregation\" solution proof conjecture Arieli Babichenko Smorodinsky conjecture 3 optimal regret 0.02254"
+    }
+   ],
+   "closestPriorWork": "Arieli, Babichenko and Smorodinsky 2018, Conjecture 3 and Appendix B of arXiv:1710.02838 v3 (statement and obstruction); Chen, Peng and Tang 2026 (close numerical values)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "computer-assisted, not formally verified; presented as a proof of an existing conjecture; no earlier proof found in the bounded search; not a priority claim"
+  },
+  {
+   "claim": "Reduction of the identical-forecaster worst case to pointwise polynomial inequalities on prior and report boxes, certified in exact rational arithmetic by Bernstein-basis positivity and positive-definite Hessian checks, with a second, differently constructed certificate",
+   "unit": "method",
+   "paperLocation": "Lemma 7, Appendices C and D; code/certificates/average_prior",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "robust forecast aggregation exact certificate polynomial positivity Bernstein; \"average prior\" regret conditionally i.i.d. computer-assisted proof"
+    }
+   ],
+   "closestPriorWork": "Bernstein-basis positivity tests on boxes are a standard certification technique and are not claimed; ABS Appendix B explains why two-point reductions do not apply directly",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "the reduction for this problem is the step claimed; the certification technique is standard"
+  },
+  {
+   "claim": "Exact worst-case regret of the average-prior rule for unequally informed forecasters, about 0.0259923583, and the 13.3% reduction achieved by F",
+   "unit": "object",
+   "paperLocation": "Proposition 8; Appendix E",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "\"0.025992358\" forecast regret independent; \"0.119748\" \"0.745834\" aggregate forecasts Arieli"
+    }
+   ],
+   "closestPriorWork": "Arieli, Babichenko and Smorodinsky 2018, Theorem 2 (numerical value 0.0260)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the rounded value is ABS's; the computer-assisted certificate and equality analysis are claimed"
+  },
+  {
+   "claim": "First-order costs of rounded reports and of weak dependence between the forecasters' evidence",
+   "unit": "statement",
+   "paperLocation": "Theorems 9 and 10; Section 5; Appendix F",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "\"robust forecast aggregation\" rounded reports discretization minimax regret conditional independent coarse reports limited precision"
+    }
+   ],
+   "closestPriorWork": "Guo et al. 2025 (computational grids, a different question); Levy and Razin 2022, De Oliveira, Ishii and Lin (arbitrary correlation)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "no equivalent first-order result located"
+  },
+  {
+   "claim": "For n forecasters the minimax regret is 1/4 - M_n/n + O(n^(-3/2) log^5 n) with an explicit Gaussian optimisation M_n, for identical and unequal forecasters; R_n > 0.0227 for n >= 3; certified finite-n bounds",
+   "unit": "statement",
+   "paperLocation": "Theorem 11; Table 4; Figure 2; Section 6; Appendix G",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "robust forecast aggregation many conditionally i.i.d. experts \"log(n)/n\" minimax regret prior log odds square loss; forecast aggregation independent identical log odds minimax asymptotic regret"
+    }
+   ],
+   "closestPriorWork": "Arieli, Babichenko and Smorodinsky 2018, Theorem 4 (lower bound 1/4 - 3 sqrt(log n / n))",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "no matching rate found; avoid historical superlatives"
+  },
+  {
+   "claim": "What stored summaries retain: average report, sum of log-odds, repeated types, and two averages (of z and z^3) that keep all of the attainable gain",
+   "unit": "statement",
+   "paperLocation": "Theorems 12, 13, 15; Proposition 16; Table 5; Section 7; Appendices H and I",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "\"robust forecast aggregation\" \"log-odds\" many experts geometric pooling \"minimax\" odds product limiting rate; robust forecast aggregation repeating types minimax asymptotic squared log n"
+    }
+   ],
+   "closestPriorWork": "Chen, Peng and Tang 2026 and the logarithmic-pooling literature (Satopaa et al. 2014; Baron et al. 2014)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "no matching compression result found"
+  },
+  {
+   "claim": "Sharp bound of Chernoff information by Jeffreys divergence for an arbitrary pair, attained by binary symmetric experiments (used for repeated types)",
+   "unit": "statement",
+   "paperLocation": "Lemma 14; Appendix H",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "\"Chernoff information\" Jeffreys divergence sharp symmetric binary upper bound; symmetric relative entropy Renyi Bhattacharyya binary extremiser tight f-divergence bounds"
+    }
+   ],
+   "closestPriorWork": "Johnson and Sinanovic (resistor-average bound); Salazar 2023 (bound under an involution); Sason 2014, Proposition 2; Harremoes and Vajda, Theorem 8; Nussbaum and Szkola 2009",
+   "verdict": "partially-known-cited",
+   "verdictNote": "related bounds credited; the sharp arbitrary-pair form was not found in the sources inspected"
+  },
+  {
+   "claim": "Design benchmark of 29,889 Bayesian designs and an exploratory reanalysis of published laboratory forecasts",
+   "unit": "identification",
+   "paperLocation": "Section 8; Table 6",
+   "searches": [
+    {
+     "date": "2026-12-13",
+     "corpus": "general web indexes (two), journal pages, PMC, arXiv metadata and full-text indexing, the Evidence Press release index, the linked GitHub study archive; English only",
+     "query": "site:github.com/EconCSPKU/Probability-Task-Data data csv Probability-Task-Data"
+    }
+   ],
+   "closestPriorWork": "Kong, Wang and Wang 2024 (the study, its design and data; Sections 7.1, 7.3, Tables 3 and G1)",
+   "verdict": "known-cited",
+   "verdictNote": "existing study; only a reanalysis and the comparison of the new rule are claimed; exploratory"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Arieli, Babichenko and Smorodinsky (2018), Robust forecast aggregation, PNAS 115(52), E12135-E12143; arXiv:1710.02838 v3",
+   "usedFor": "the model, the lower bound K, the average-prior rule, Conjecture 3, the numerical unequal value 0.0260, the many-expert lower bound",
+   "readWhat": "arXiv v3 full text: Theorem 2, Proposition 2, Conjecture 3 with Appendix B, Theorem 4; PMC record of the journal version",
+   "evidenceLocator": "https://doi.org/10.1073/pnas.1813934115 ; https://arxiv.org/abs/1710.02838v3",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "Chen, Peng and Tang (2026), Prior-agnostic robust forecast aggregation, arXiv:2604.24517 v2",
+   "usedFor": "closest numerical results for the two-expert problem (logit rule, 0.022599)",
+   "readWhat": "Proposition 3.5, Table 4 and the introductory footnote on numerical search",
+   "evidenceLocator": "https://arxiv.org/abs/2604.24517v2",
+   "date": "2026-12-13"
+  },
+  {
+   "citation": "Guo, Hartline, Huang, Kong, Shah and Yu (2025), Algorithmic robust forecast aggregation, EC 2025; arXiv:2401.17743",
+   "usedFor": "numerical value of the two-expert problem by discretisation",
+   "readWhat": "Section 7.1 (numerical results)",
+   "evidenceLocator": "https://doi.org/10.1145/3736252.3742674 ; https://arxiv.org/abs/2401.17743",
+   "date": "2026-12-13"
+  },
+  {
+   "citation": "Kong, Wang and Wang (2024), The surprising benefits of base rate neglect in robust aggregation, arXiv:2406.13490 v1, and the Probability task data repository",
+   "usedFor": "experimental design, Table G1 rules, participant data for the exploratory reanalysis",
+   "readWhat": "Sections 7.1 and 7.3, Tables 3 and G1; repository README",
+   "evidenceLocator": "https://arxiv.org/abs/2406.13490v1 ; https://github.com/EconCSPKU/Probability-Task-Data",
+   "date": "2026-12-13"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "All guarantees are worst-case; they do not predict typical accuracy",
+   "closingQuestion": "Which rule is best on average under a natural prior over experiments?",
+   "triedOrSearched": "design benchmark of 29,889 designs (Section 8) gives average-case comparisons for one design family",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "a different question; stated in Sections 9.3 and 9.4",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "Bayesian reports, common prior and conditionally independent evidence; rounding and dependence quantified only to first order",
+   "closingQuestion": "Are there explicit remainders for Theorems 9 and 10, or guarantees between conditional independence and arbitrary correlation?",
+   "triedOrSearched": "first-order theorems proved; arbitrary-correlation literature (Levy and Razin; De Oliveira, Ishii and Lin) checked",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "open problem 4 in Section 9.4",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "Theorem 6 and Proposition 8 rest on exact computer certificates that are not formally verified",
+   "closingQuestion": "Can the certificates be checked in a proof assistant?",
+   "triedOrSearched": "two differently constructed certificates, each implemented twice in exact arithmetic",
+   "estimatedCost": "days to weeks of formalisation",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "formalisation is outside this release",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "Theorem 11 is asymptotic with no explicit constant in the error term; finite-n bounds are wide for small panels",
+   "closingQuestion": "What is the exact minimax regret for fixed n >= 3?",
+   "triedOrSearched": "certified finite bounds (Table 4); numerical three-forecaster bracket 0.0231 to about 0.0451 (Section 6.1)",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "open problems 1 and 2 in Section 9.4",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "Minimax rules for two forecasters are not unique",
+   "closingQuestion": "Which minimax rule is best under a natural prior, or most robust to shared evidence?",
+   "triedOrSearched": "forced-output set characterised (Proposition 4)",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "open problem 3 in Section 9.4",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "The human-data analysis is exploratory, uses one laboratory data set and does not reproduce all published means of its source; reports of exactly 0 or 100% affect it",
+   "closingQuestion": "Does truncating reports of 0 and 100% change the comparison?",
+   "triedOrSearched": "participant-deletion range and reconstruction offsets reported (Section 8)",
+   "estimatedCost": "under 1 h with the third-party data file",
+   "cheap": true,
+   "decision": "OPEN",
+   "reasonOpen": "exploratory analysis outside the theorems",
+   "whyNotClosedNow": "the third-party data file is not redistributed and was not downloaded in this release run; the section is labelled exploratory"
+  }
+ ],
+ "extensionScout": {
+  "by": "research lead (AI-assisted)",
+  "date": "2026-12-14",
+  "proposals": [
+   "numerical bracket for three forecasters with a simple product-of-odds rule",
+   "sensitivity of the human-data comparison to reports of 0 and 100%"
+  ],
+  "actions": [
+   "done: Section 6.1, worst regret about 0.0451 against the certified lower bound 0.0231 (numerical, not a theorem)",
+   "left open: needs the third-party data file; recorded in REVIEW.md and limitationTriage"
+  ]
+ }
+}

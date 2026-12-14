@@ -1,0 +1,7 @@
+0 to 130 thousandths: 19 nonnegative leaves
+130 to 180 thousandths: 38 nonnegative leaves
+180 to 220 thousandths: 186 nonnegative leaves
+220 to 250 thousandths: 23 nonnegative leaves
+250 to 300 thousandths: 19 nonnegative leaves
+300 to 500 thousandths: 35 nonnegative leaves
+PASS: 320 scalar leaves and 2016 positive definite control matrices.

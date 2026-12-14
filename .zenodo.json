@@ -1,0 +1,180 @@
+{
+ "title": "Combining forecasts when the base rate is hidden: an exact rule for two experts, a proof of the average-prior conjecture, and what large panels must keep",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> How to combine two probability forecasts when the base rate they share is hidden from the person combining them: an exact worst-case rule for two forecasters, a computer-assisted proof of the average-prior conjecture of Arieli, Babichenko and Smorodinsky (2018), and what large panels and stored summaries can guarantee.</p><p><strong>Context.</strong> Two forecasters give probabilities for the same yes/no event. They share a prior that the combiner does not know, and their private evidence is conditionally independent given the outcome. The regret of a combining rule is its worst-case expected squared distance from the forecast of someone who saw all the evidence. Arieli, Babichenko and Smorodinsky (PNAS 2018) showed that no rule can guarantee regret below K = (5&radic;5 &minus; 11)/8 &asymp; 0.02254 and conjectured that the average-prior rule (Bayes&#39; rule with the unknown prior replaced by the average report) attains K for identically informed forecasters (their Conjecture 3).</p><p><strong>Results.</strong> (1) K is the exact minimax regret for two forecasters, equally or unequally informed: with r the product of the two reported odds, the rule F = r(r+3)/(r&sup2;+6r+1) attains it (Theorem 2, a hand proof with short exact algebra checked by computer). Every minimax rule returns 1/2 on an explicit set of report pairs, and no rule affine in the log-odds attains K; each has worst regret above 0.0225984 (Propositions 4, 5). (2) The average-prior rule attains K for identically informed forecasters, and more generally whenever the two forecasters lean the same way on average in the rarer state (Theorem 6). This proof is computer-assisted: two differently constructed exact certificates, each implemented twice; it is not formally verified. For unequally informed forecasters the exact worst case of that rule is about 0.0259924 (Proposition 8). (3) First-order costs of rounded reports and of weak dependence between the forecasters&#39; evidence (Theorems 9, 10). (4) For n forecasters the minimax regret is 1/4 &minus; M_n/n + O(n^(&minus;3/2) log^5 n), with M_n an explicit Gaussian optimisation of order 2 log n, so the worst-case improvement over always saying 50% shrinks like (log n)/n; the regret exceeds 0.0227 for every panel of three or more (Theorem 11, with certified finite-n bounds in Table 4). For three forecasters a simple product-of-odds rule has numerical worst regret about 0.0451 against a certified lower bound of 0.0231; this is numerical, not a theorem (Section 6.1). (5) Keeping only the average report, or only the sum of log-odds, loses part of the attainable improvement, by amounts determined in Theorems 12-15 and Proposition 16; two averages keep all of it. (6) An exploratory design benchmark and an exploratory reanalysis of published laboratory data (Section 8).</p><p><strong>Related work.</strong> The lower bound K, the average-prior rule and Conjecture 3 are due to Arieli, Babichenko and Smorodinsky (2018). Neighbouring benchmarks (substitutable signals, unknown correlation, learned aggregators, extremising) are discussed in Section 1. Earlier Evidence Press releases on learning an aggregator from track records (doi:10.5281/zenodo.24532624) and on fixed-weight pooling of calibrated forecasts (doi:10.5281/zenodo.24723255) address different questions. No priority claim is made.</p><p><strong>Scope and assurance.</strong> All results assume Bayesian, truthful forecasters with a common prior and, except in Theorem 10, conditionally independent evidence; they are worst-case guarantees, not predictions of typical accuracy. AI-assisted research, internally checked by exact computation, numerical attack and AI-assisted internal review; not peer reviewed; nothing is formalised in a proof assistant. Theorem 6 and Proposition 8 are computer-assisted. At release the frozen package was replayed once from a fresh extraction (code/run_all.py, every check passed and matched its recorded output), and deliberately altered copies were rejected. The scripts refuse python -O. The participant-level reanalysis in Section 8 needs a third-party public data file (Kong, Wang and Wang) that is not redistributed here and was not re-run at release.</p><p><strong>Author and licences.</strong> Anonymous. Text, figures, tables and documentation: CC0-1.0. Code: MIT. Third-party data are not included.</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "CC0-1.0",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-14",
+ "keywords": [
+  "forecast aggregation",
+  "robust aggregation",
+  "minimax regret",
+  "Bayesian experts",
+  "base rate",
+  "average-prior rule",
+  "Arieli-Babichenko-Smorodinsky conjecture",
+  "computer-assisted proof",
+  "wisdom of crowds",
+  "log-odds pooling"
+ ],
+ "notes": "Text, figures, tables and documentation CC0-1.0; code MIT (see LICENSE and LICENSE-code).",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/hidden-base-rate-forecast-combination/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/hidden-base-rate-forecast-combination/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "10.1073/pnas.1813934115",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1145/3580507.3597710",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/deca.2014.0293",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/mnsc.28.10.1137",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1093/restud/rdag117",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/s00355-010-0453-x",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/ss/1177013825",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1145/3736252.3742674",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/j.jet.2020.105075",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1145/3490486.3538243",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/opre.2022.2414",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/08-AOS593",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/mnsc.2018.3047",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/j.ijforecast.2024.09.005",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1111/j.1467-9868.2009.00726.x",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1103/PhysRevE.107.L062103",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/j.ijforecast.2013.09.009",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.5281/zenodo.24532624",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.5281/zenodo.24723255",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "arXiv:1710.02838",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:1802.07107",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2604.24517",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:1007.0097",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2406.13490",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2207.13126",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:1403.7164",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:0912.0726",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2401.17743",
+   "relation": "references",
+   "scheme": "arxiv"
+  }
+ ]
+}
